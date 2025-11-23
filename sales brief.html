@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="he" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Meeting Dashboard (DEMO) | Poland - September</title>
+    <!-- Loading Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com/"></script>
+    
+    <!-- Tailwind Config for Adama Colors -->
+    <script>
+        // Define tailwind.config immediately after loading the CDN script.
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'adama-blue': '#003366', // Dark Blue
+                        'adama-green': '#67AA31', // Green
+                        'adama-light-blue': '#007BFF', // Brighter Blue
+                        'adama-gray': '#F3F4F6', // Light Gray background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Loading Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    <!-- Translation System (Moved to Head for Early Initialization) -->
+    <script>
+        // Global State for Translations
+        window.currentLang = 'en';
+        window.currentView = 'chart'; // Defined globally to prevent ReferenceErrors
+
+        // Translation object containing all text in Hebrew, English, and Polish
+        window.translations = {
+            he: {
+                lang: { he: 'עברית', en: 'English', pl: 'Polski' },
+                header: {
+                    title: 'פגישת מכירות כללית | DEMO פולין (ספטמבר)',
+                    userId: 'User ID (for sharing):',
+                    viewMonthly: 'צפה בסיכום חודשי'
+                },
+                monthlyOverview: {
+                    title: 'סקירה כללית: ספטמבר ופיתוח גידולים (פולין)',
+                    description: 'ספטמבר הוא חודש מעבר קריטי בפולין. אנו מסכמים את קציר הקיץ עם גידולי מפתח כמו תפוחי אדמה, סלק סוכר ותירס (Maize), ובמקביל מתחילים בזריעה של גידולי החורף.\nהפעילות המרכזית כרגע היא הכנת הקרקע וזריעת חיטת חורף וכן קטיף פירות (תפוחים) וירקות מאוחרים. הדגש העיקרי הוא על פתרונות קדם-זריעה ודשנים ראשוניים.',
+                    link: 'קישור לאתר משרד החקלאות הפולני'
+                },
+                keyProducts: {
+                    title: 'מוצרי מפתח שנמכרו (שנה קודמת, בטונות)',
+                    products: [
+                        { name: 'Prima-Protect', desc: 'קוטל פטריות (תירס/סלק)', qty: '7.0 טון' },
+                        { name: 'Agro-Master 300', desc: 'קוטל עשבים (קדם-זריעה)', qty: '5.5 טון' },
+                        { name: 'Nova-Nitro', desc: 'דשן מורכב (חיטה חורף)', qty: '3.0 טון' },
+                        { name: 'Phosphor-One', desc: 'דשן זרחתי', qty: '1.8 טון' }
+                    ]
+                },
+                map: {
+                    title: 'מפת פעילות חקלאית (ספטמבר, פולין)',
+                    subtitle: 'דגשי זריעה/קציר אזוריים',
+                    regions: [
+                        'אזור דרום (קרקוב): סיום קציר תירס וסלק סוכר, התחלת זריעת חיטת חורף.',
+                        'אזור מרכז (ורשה): התמקדות בטיפולים קדם-זריעה לשדות החיטה.',
+                        'אזור צפון (גדנסק): דגש על שיווק פתרונות לטיפול במחלות פקעות תפוחי אדמה.'
+                    ],
+                    note: 'השטח הריאליסטי של המפה יציג סיכוני מחלות ורמות לחות אזוריות.'
+                },
+                weather: {
+                    title: 'תחזית שבועית: טמפרטורה וגשם (ספטמבר)',
+                    days: ['שבת', 'שישי', 'חמישי', 'רביעי', 'שלישי', 'שני', 'ראשון'],
+                    note: 'נתוני התחזית מבוססים על מיקום מנהל האזור (מרכז פולין).'
+                },
+                marketAnalysis: {
+                    title: 'ניתוח שוק (מנהל שיווק)',
+                    subtitle: 'מגמות שוק מרכזיות:',
+                    trends: [
+                        'עלייה של 12% בביקוש לקוטלי עשבים ספציפיים לחיטת חורף.',
+                        'ירידה קלה במחירי הדשנים המורכבים בעולם.',
+                        'הצורך בפתרונות אקולוגיים גובר, עם פוטנציאל מכירות גבוה למוצרי ביו-קונטרול.'
+                    ],
+                    note: 'אובייקט זה מכיל את סיכום ניתוח המכירות והשיווק שהוכן על ידי מנהל השיווק.'
+                },
+                salesInsights: {
+                    title: 'ניתוח מגמות מכירה (תובנות)',
+                    positive: 'סטיות חיוביות מהתחזית',
+                    negative: 'סטיות שליליות מהתחזית',
+                    items: {
+                        pos1: 'משפחת מוצרים A',
+                        pos2: 'חומר פעיל X (גידולי שדה)',
+                        pos3: 'פריט 1234 (הדברה)',
+                        neg1: 'קבוצת מוצרים 4',
+                        neg2: 'חומר פעיל Y (ירקות מאוחרים)',
+                        neg3: 'פריט 5678 (דשן)'
+                    },
+                    note: 'השוואה לשנה קודמת ולתחזית הנוכחית. הנתונים מציגים מגמות כלליות.'
+                },
+                forecast: {
+                    title: 'תחזית חודשית מול מכירות בפועל (מתחילת השנה)',
+                    showTable: 'הצג כטבלה',
+                    showChart: 'הצג כגרף',
+                    sortBy: 'מיין לפי:',
+                    sortOptions: {
+                        revenue: 'הכנסות (ברירת מחדל)',
+                        positiveDeviation: 'סטייה חיובית (ראשון)',
+                        negativeDeviation: 'סטייה שלילית',
+                        absoluteDeviation: 'סטייה מוחלטת'
+                    },
+                    drilldown: {
+                        productGroup: 'קבוצת מוצרים',
+                        valueFamily: 'משפחת ערך',
+                        ai: 'חומר פעיל (AI)',
+                        item: 'פריט'
+                    },
+                    tableHeaders: {
+                        description: 'תיאור',
+                        forecast: 'תחזית',
+                        actual: 'בפועל',
+                        deviation: 'סטייה ($)',
+                        deviationPercent: 'סטייה (%)'
+                    },
+                    chartLabels: {
+                        forecast: 'תחזית',
+                        actual: 'בפועל'
+                    },
+                    note: 'הנתונים מוצגים בפורמט TOP 10 + שארית (פריט 11).'
+                },
+                calendar: {
+                    title: 'לוח פעילות (4 השבועות הבאים)',
+                    weeks: [
+                        { period: 'שבוע 1 (24 ספט\' - 30 ספט\')', tasks: ['סקר לקוחות וניתוח מתחרים.', 'פגישת אסטרטגיה עם מנהל אזור.'] },
+                        { period: 'שבוע 2 (01 אוק\' - 07 אוק\')', tasks: ['השקת קמפיין חדש לחיטת חורף.', 'ביקור שטח עם לקוחות מפתח.'] },
+                        { period: 'שבוע 3 (08 אוק\' - 14 אוק\')', tasks: ['הדרכת צוות על מוצרים חדשים.', 'בדיקת מלאי ותחזוקת מערכת.'] },
+                        { period: 'שבוע 4 (15 אוק\' - 21 אוק\')', tasks: ['הכנה לסיכום רבעוני.'] }
+                    ]
+                },
+                tasks: {
+                    title: 'משימות פתוחות לנוכחים (משימות שנוצרו על ידי המנהל עבור הצוות)',
+                    loading: 'טוען משימות...',
+                    empty: 'אין משימות פתוחות להצגה.',
+                    error: 'שגיאה בטעינת המשימות: ודא חיבור רשת.',
+                    note: 'הנתונים נטענים מ-Firestore כדוגמה למשימות פתוחות.',
+                    assignedTo: 'משימה ל:',
+                    notAssigned: 'לא שויך',
+                    dueDate: 'תאריך יעד:',
+                    priority: 'עדיפות:',
+                    status: {
+                        open: 'פתוח',
+                        inProgress: 'בטיפול',
+                        completed: 'הושלם'
+                    }
+                },
+                salesData: {
+                    productGroupA: 'קבוצת מוצרים A',
+                    productGroupB: 'קבוצת מוצרים B',
+                    productGroupC: 'קבוצת מוצרים C',
+                    productGroupD: 'קבוצת מוצרים D',
+                    valueFamily1: 'משפחת ערך 1',
+                    valueFamily2: 'משפחת ערך 2',
+                    activeIngredientX: 'חומר פעיל X',
+                    activeIngredientY: 'חומר פעיל Y',
+                    item1234: 'פריט 1234',
+                    item5678: 'פריט 5678',
+                    remainder: 'שארית'
+                },
+                alerts: {
+                    close: 'סגור',
+                    info: 'מידע',
+                    note: 'הערה'
+                }
+            },
+            en: {
+                lang: { he: 'עברית', en: 'English', pl: 'Polski' },
+                header: {
+                    title: 'General Sales Meeting | DEMO Poland (September)',
+                    userId: 'User ID (for sharing):',
+                    viewMonthly: 'View Monthly Summary'
+                },
+                monthlyOverview: {
+                    title: 'Overview: September and Crop Development (Poland)',
+                    description: 'September is a critical transition month in Poland. We are concluding the summer harvest with key crops such as potatoes, sugar beets, and maize, while simultaneously beginning the sowing of winter crops.\nThe main activity currently is soil preparation and winter wheat sowing, as well as harvesting fruits (apples) and late vegetables. The main focus is on pre-sowing solutions and primary fertilizers.',
+                    link: 'Link to Polish Ministry of Agriculture website'
+                },
+                keyProducts: {
+                    title: 'Key Products Sold (Previous Year, in Tons)',
+                    products: [
+                        { name: 'Prima-Protect', desc: 'Fungicide (Corn/Beet)', qty: '7.0 tons' },
+                        { name: 'Agro-Master 300', desc: 'Herbicide (Pre-sowing)', qty: '5.5 tons' },
+                        { name: 'Nova-Nitro', desc: 'Complex Fertilizer (Winter Wheat)', qty: '3.0 tons' },
+                        { name: 'Phosphor-One', desc: 'Phosphorus Fertilizer', qty: '1.8 tons' }
+                    ]
+                },
+                map: {
+                    title: 'Agricultural Activity Map (September, Poland)',
+                    subtitle: 'Regional Sowing/Harvest Focus & Crop Areas',
+                    region1: {
+                        title: 'South Region (Małopolska, Śląsk)',
+                        item1: '<strong>Krakow Area:</strong> Corn harvest completion (85% done), sugar beet harvest ongoing',
+                        item2: '<strong>Katowice Area:</strong> Winter wheat sowing started, 40% of planned area',
+                        item3: '<strong>Key Crops:</strong> Corn (12,000 ha), Sugar Beet (8,500 ha), Winter Wheat (15,000 ha)',
+                        item4: '<strong>Current Activity:</strong> Pre-sowing fertilizer applications, soil preparation'
+                    },
+                    region2: {
+                        title: 'Central Region (Mazowsze, Łódzkie)',
+                        item1: '<strong>Warsaw Area:</strong> Pre-sowing treatments for winter wheat fields',
+                        item2: '<strong>Łódź Area:</strong> Potato harvest in final stages, apple orchards harvesting',
+                        item3: '<strong>Key Crops:</strong> Winter Wheat (22,000 ha), Potatoes (6,800 ha), Apples (3,200 ha)',
+                        item4: '<strong>Current Activity:</strong> Herbicide applications, late vegetable harvest'
+                    },
+                    region3: {
+                        title: 'North Region (Pomorskie, Kujawsko-Pomorskie)',
+                        item1: '<strong>Gdansk Area:</strong> Potato tuber disease monitoring, storage preparation',
+                        item2: '<strong>Bydgoszcz Area:</strong> Sugar beet harvest peak, rapeseed field preparation',
+                        item3: '<strong>Key Crops:</strong> Potatoes (9,500 ha), Sugar Beet (11,200 ha), Rape (7,800 ha)',
+                        item4: '<strong>Current Activity:</strong> Disease control treatments, storage facility maintenance'
+                    },
+                    region4: {
+                        title: 'East Region (Lubelskie, Podlaskie)',
+                        item1: '<strong>Lublin Area:</strong> Late corn varieties still in field, winter wheat planning',
+                        item2: '<strong>Bialystok Area:</strong> Early winter crop sowing, grassland management',
+                        item3: '<strong>Key Crops:</strong> Corn (10,500 ha), Winter Wheat (18,000 ha), Rye (5,200 ha)',
+                        item4: '<strong>Current Activity:</strong> Field assessments, seed preparation for winter crops'
+                    },
+                    summary: {
+                        title: 'Weather & Disease Risk Summary:',
+                        text: 'Moderate disease pressure in potato fields (North), optimal soil moisture for sowing (Central), harvest delays expected in South due to recent rainfall.'
+                    },
+                    note: 'Data based on regional agricultural reports. Crop areas in hectares (ha). The realistic map area will display disease risks and regional moisture levels.'
+                },
+                weather: {
+                    title: 'Weekly Forecast: Temperature and Rain (September)',
+                    days: ['Sat', 'Fri', 'Thu', 'Wed', 'Tue', 'Mon', 'Sun'],
+                    note: 'Forecast data is based on the regional manager\'s location (Central Poland).'
+                },
+                marketAnalysis: {
+                    title: 'Market Analysis (Marketing Manager)',
+                    subtitle: 'Key Market Trends:',
+                    trend1: '12% increase in demand for winter wheat-specific herbicides.',
+                    trend2: 'Slight decrease in global complex fertilizer prices.',
+                    trend3: 'Growing need for ecological solutions, with high sales potential for bio-control products.',
+                    note: 'This object contains the sales and marketing analysis summary prepared by the marketing manager.',
+                    fullReport: 'View Full Marketing Report'
+                },
+                salesInsights: {
+                    title: 'Sales Trend Analysis (Insights)',
+                    positive: 'Positive Deviations from Forecast',
+                    negative: 'Negative Deviations from Forecast',
+                    items: {
+                        pos1: 'Product Family A',
+                        pos2: 'Active Ingredient X (Field Crops)',
+                        pos3: 'Item 1234 (Pest Control)',
+                        neg1: 'Product Group 4',
+                        neg2: 'Active Ingredient Y (Late Vegetables)',
+                        neg3: 'Item 5678 (Fertilizer)'
+                    },
+                    note: 'Comparison to previous year and current forecast. Data shows general trends.'
+                },
+                forecast: {
+                    title: 'Monthly Forecast vs. Actual Sales (Year to Date)',
+                    showTable: 'Show as Table',
+                    showChart: 'Show as Chart',
+                    sortBy: 'Sort by:',
+                    sortOptions: {
+                        revenue: 'Revenue (Default)',
+                        positiveDeviation: 'Positive Deviation (First)',
+                        negativeDeviation: 'Negative Deviation',
+                        absoluteDeviation: 'Absolute Deviation'
+                    },
+                    drilldown: {
+                        productGroup: 'Product Group',
+                        valueFamily: 'Value Family',
+                        ai: 'Active Ingredient (AI)',
+                        item: 'Item'
+                    },
+                    tableHeaders: {
+                        description: 'Description',
+                        forecast: 'Forecast',
+                        actual: 'Actual',
+                        deviation: 'Deviation ($)',
+                        deviationPercent: 'Deviation (%)'
+                    },
+                    chartLabels: {
+                        forecast: 'Forecast',
+                        actual: 'Actual'
+                    },
+                    note: 'Data is displayed in TOP 10 + remainder (Item 11) format.'
+                },
+                calendar: {
+                    title: 'Activity Calendar (Next 4 Weeks)',
+                    weeks: [
+                        { period: 'Week 1 (Sep 24 - Sep 30)', tasks: ['Customer survey and competitor analysis.', 'Strategy meeting with regional manager.'] },
+                        { period: 'Week 2 (Oct 01 - Oct 07)', tasks: ['Launch of new campaign for winter wheat.', 'Field visit with key customers.'] },
+                        { period: 'Week 3 (Oct 08 - Oct 14)', tasks: ['Team training on new products.', 'Inventory check and system maintenance.'] },
+                        { period: 'Week 4 (Oct 15 - Oct 21)', tasks: ['Preparation for quarterly summary.'] }
+                    ]
+                },
+                tasks: {
+                    title: 'Open Tasks for Attendees (Tasks created by manager for the team)',
+                    loading: 'Loading tasks...',
+                    empty: 'No open tasks to display.',
+                    error: 'Error loading tasks: Ensure network connection.',
+                    note: 'Data is loaded from Firestore as an example of open tasks.',
+                    assignedTo: 'Assigned to:',
+                    notAssigned: 'Not assigned',
+                    dueDate: 'Due date:',
+                    priority: 'Priority:',
+                    status: {
+                        open: 'Open',
+                        inProgress: 'In Progress',
+                        completed: 'Completed'
+                    }
+                },
+                salesData: {
+                    productGroupA: 'Product Group A',
+                    productGroupB: 'Product Group B',
+                    productGroupC: 'Product Group C',
+                    productGroupD: 'Product Group D',
+                    valueFamily1: 'Value Family 1',
+                    valueFamily2: 'Value Family 2',
+                    activeIngredientX: 'Active Ingredient X',
+                    activeIngredientY: 'Active Ingredient Y',
+                    item1234: 'Item 1234',
+                    item5678: 'Item 5678',
+                    remainder: 'Remainder'
+                },
+                alerts: {
+                    close: 'Close',
+                    info: 'Information',
+                    note: 'Note'
+                }
+            },
+            pl: {
+                lang: { he: 'עברית', en: 'English', pl: 'Polski' },
+                header: {
+                    title: 'Ogólne Spotkanie Sprzedażowe | DEMO Polska (Wrzesień)',
+                    userId: 'ID Użytkownika (do udostępniania):',
+                    viewMonthly: 'Zobacz Podsumowanie Miesięczne'
+                },
+                monthlyOverview: {
+                    title: 'Przegląd: Wrzesień i Rozwój Upraw (Polska)',
+                    description: 'Wrzesień to krytyczny miesiąc przejściowy w Polsce. Podsumowujemy zbiory letnie z kluczowymi uprawami takimi jak ziemniaki, buraki cukrowe i kukurydza, jednocześnie rozpoczynając siew upraw zimowych.\nGłówna aktywność obecnie to przygotowanie gleby i siew pszenicy ozimej oraz zbiór owoców (jabłka) i późnych warzyw. Główny nacisk kładziony jest na rozwiązania przed siewem i nawozy podstawowe.',
+                    link: 'Link do strony Ministerstwa Rolnictwa Polskiego'
+                },
+                keyProducts: {
+                    title: 'Kluczowe Produkty Sprzedane (Rok Poprzedni, w Tonach)',
+                    products: [
+                        { name: 'Prima-Protect', desc: 'Fungicyd (Kukurydza/Burak)', qty: '7.0 ton' },
+                        { name: 'Agro-Master 300', desc: 'Herbicyd (Przed siewem)', qty: '5.5 ton' },
+                        { name: 'Nova-Nitro', desc: 'Nawóz Złożony (Pszenica Ozima)', qty: '3.0 ton' },
+                        { name: 'Phosphor-One', desc: 'Nawóz Fosforowy', qty: '1.8 ton' }
+                    ]
+                },
+                map: {
+                    title: 'Mapa Działalności Rolniczej (Wrzesień, Polska)',
+                    subtitle: 'Regionalne Skupienie Siewu/Zbiorów i Obszary Upraw',
+                    region1: {
+                        title: 'Region Południowy (Małopolska, Śląsk)',
+                        item1: '<strong>Obszar Kraków:</strong> Zakończenie zbiorów kukurydzy (85% ukończone), trwają zbiory buraków cukrowych',
+                        item2: '<strong>Obszar Katowice:</strong> Rozpoczęto siew pszenicy ozimej, 40% planowanego obszaru',
+                        item3: '<strong>Kluczowe Uprawy:</strong> Kukurydza (12,000 ha), Buraki Cukrowe (8,500 ha), Pszenica Ozima (15,000 ha)',
+                        item4: '<strong>Obecna Aktywność:</strong> Zastosowania nawozów przed siewem, przygotowanie gleby'
+                    },
+                    region2: {
+                        title: 'Region Centralny (Mazowsze, Łódzkie)',
+                        item1: '<strong>Obszar Warszawa:</strong> Zabiegi przed siewem dla pól pszenicy ozimej',
+                        item2: '<strong>Obszar Łódź:</strong> Zbiory ziemniaków w końcowych etapach, zbiory sadów jabłoniowych',
+                        item3: '<strong>Kluczowe Uprawy:</strong> Pszenica Ozima (22,000 ha), Ziemniaki (6,800 ha), Jabłka (3,200 ha)',
+                        item4: '<strong>Obecna Aktywność:</strong> Zastosowania herbicydów, zbiory późnych warzyw'
+                    },
+                    region3: {
+                        title: 'Region Północny (Pomorskie, Kujawsko-Pomorskie)',
+                        item1: '<strong>Obszar Gdańsk:</strong> Monitorowanie chorób bulw ziemniaków, przygotowanie magazynów',
+                        item2: '<strong>Obszar Bydgoszcz:</strong> Szczyt zbiorów buraków cukrowych, przygotowanie pól rzepaku',
+                        item3: '<strong>Kluczowe Uprawy:</strong> Ziemniaki (9,500 ha), Buraki Cukrowe (11,200 ha), Rzepak (7,800 ha)',
+                        item4: '<strong>Obecna Aktywność:</strong> Zabiegi kontroli chorób, konserwacja obiektów magazynowych'
+                    },
+                    region4: {
+                        title: 'Region Wschodni (Lubelskie, Podlaskie)',
+                        item1: '<strong>Obszar Lublin:</strong> Późne odmiany kukurydzy nadal w polu, planowanie pszenicy ozimej',
+                        item2: '<strong>Obszar Białystok:</strong> Wczesny siew upraw zimowych, zarządzanie użytkami zielonymi',
+                        item3: '<strong>Kluczowe Uprawy:</strong> Kukurydza (10,500 ha), Pszenica Ozima (18,000 ha), Żyto (5,200 ha)',
+                        item4: '<strong>Obecna Aktywność:</strong> Oceny pól, przygotowanie nasion do upraw zimowych'
+                    },
+                    summary: {
+                        title: 'Podsumowanie Pogody i Ryzyka Chorób:',
+                        text: 'Umiarkowane ciśnienie chorób w polach ziemniaków (Północ), optymalna wilgotność gleby do siewu (Centralny), opóźnienia w zbiorach oczekiwane na Południu z powodu ostatnich opadów deszczu.'
+                    },
+                    note: 'Dane oparte na regionalnych raportach rolniczych. Obszary upraw w hektarach (ha). Realistyczny obszar mapy wyświetli ryzyka chorób i regionalne poziomy wilgotności.'
+                },
+                weather: {
+                    title: 'Prognoza Tygodniowa: Temperatura i Deszcz (Wrzesień)',
+                    days: ['Sob', 'Pią', 'Czw', 'Śro', 'Wto', 'Pon', 'Nie'],
+                    note: 'Dane prognozy oparte są na lokalizacji menedżera regionalnego (Środkowa Polska).'
+                },
+                marketAnalysis: {
+                    title: 'Analiza Rynku (Menedżer Marketingu)',
+                    subtitle: 'Kluczowe Trendy Rynkowe:',
+                    trend1: '12% wzrost popytu na herbicydy specyficzne dla pszenicy ozimej.',
+                    trend2: 'Lekki spadek cen złożonych nawozów na świecie.',
+                    trend3: 'Rosnące zapotrzebowanie na rozwiązania ekologiczne, z wysokim potencjałem sprzedaży produktów bio-kontrolnych.',
+                    note: 'Ten obiekt zawiera podsumowanie analizy sprzedaży i marketingu przygotowane przez menedżera marketingu.',
+                    fullReport: 'Zobacz Pełny Raport Marketingowy'
+                },
+                salesInsights: {
+                    title: 'TRENDY rok poprzedni w porównaniu do RFC',
+                    toggleBtn: 'RZECZYWISTE ostatni miesiąc',
+                    toggleBtnAlt: 'ZESZŁY ROK',
+                    positive: 'Pozytywne Odchylenia od Prognozy',
+                    negative: 'Negatywne Odchylenia od Prognozy',
+                    items: {
+                        pos1: 'Rodzina Produktów A',
+                        pos2: 'Składnik Aktywny X (Uprawy Polowe)',
+                        pos3: 'Pozycja 1234 (Kontrola Szkodników)',
+                        neg1: 'Grupa Produktów 4',
+                        neg2: 'Składnik Aktywny Y (Późne Warzywa)',
+                        neg3: 'Pozycja 5678 (Nawóz)'
+                    },
+                    note: 'Porównanie do roku poprzedniego i obecnej prognozy. Dane pokazują ogólne trendy.'
+                },
+                forecast: {
+                    title: 'Prognoza Miesięczna vs. Rzeczywista Sprzedaż (Od Początku Roku)',
+                    showTable: 'Pokaż jako Tabela',
+                    showChart: 'Pokaż jako Wykres',
+                    sortBy: 'Sortuj według:',
+                    sortOptions: {
+                        revenue: 'Przychód (Domyślnie)',
+                        positiveDeviation: 'Odchylenie Pozytywne (Pierwsze)',
+                        negativeDeviation: 'Odchylenie Negatywne',
+                        absoluteDeviation: 'Odchylenie Bezwzględne'
+                    },
+                    drilldown: {
+                        productGroup: 'Grupa Produktów',
+                        valueFamily: 'Rodzina Wartości',
+                        ai: 'Składnik Aktywny (AI)',
+                        item: 'Pozycja'
+                    },
+                    tableHeaders: {
+                        description: 'Opis',
+                        forecast: 'Prognoza',
+                        actual: 'Rzeczywiste',
+                        deviation: 'Odchylenie ($)',
+                        deviationPercent: 'Odchylenie (%)'
+                    },
+                    chartLabels: {
+                        forecast: 'Prognoza',
+                        actual: 'Rzeczywiste'
+                    },
+                    note: 'Dane wyświetlane w formacie TOP 10 + reszta (Pozycja 11).'
+                },
+                calendar: {
+                    title: 'Kalendarz Działalności (Następne 4 Tygodnie)',
+                    weeks: [
+                        { period: 'Tydzień 1 (24 Wrz - 30 Wrz)', tasks: ['Ankieta klientów i analiza konkurencji.', 'Spotkanie strategiczne z menedżerem regionalnym.'] },
+                        { period: 'Tydzień 2 (01 Paź - 07 Paź)', tasks: ['Uruchomienie nowej kampanii dla pszenicy ozimej.', 'Wizyta w terenie z kluczowymi klientami.'] },
+                        { period: 'Tydzień 3 (08 Paź - 14 Paź)', tasks: ['Szkolenie zespołu dotyczące nowych produktów.', 'Kontrola zapasów i konserwacja systemu.'] },
+                        { period: 'Tydzień 4 (15 Paź - 21 Paź)', tasks: ['Przygotowanie do podsumowania kwartalnego.'] }
+                    ]
+                },
+                tasks: {
+                    title: 'Otwarte Zadania dla Uczestników (Zadania utworzone przez menedżera dla zespołu)',
+                    loading: 'Ładowanie zadań...',
+                    empty: 'Brak otwartych zadań do wyświetlenia.',
+                    error: 'Błąd ładowania zadań: Upewnij się o połączeniu sieciowym.',
+                    note: 'Dane są ładowane z Firestore jako przykład otwartych zadań.',
+                    assignedTo: 'Przypisane do:',
+                    notAssigned: 'Nie przypisane',
+                    dueDate: 'Termin:',
+                    priority: 'Priorytet:',
+                    status: {
+                        open: 'Otwarte',
+                        inProgress: 'W Trakcie',
+                        completed: 'Zakończone'
+                    }
+                },
+                salesData: {
+                    productGroupA: 'Grupa Produktów A',
+                    productGroupB: 'Grupa Produktów B',
+                    productGroupC: 'Grupa Produktów C',
+                    productGroupD: 'Grupa Produktów D',
+                    valueFamily1: 'Rodzina Wartości 1',
+                    valueFamily2: 'Rodzina Wartości 2',
+                    activeIngredientX: 'Składnik Aktywny X',
+                    activeIngredientY: 'Składnik Aktywny Y',
+                    item1234: 'Pozycja 1234',
+                    item5678: 'Pozycja 5678',
+                    remainder: 'Reszta'
+                },
+                alerts: {
+                    close: 'Zamknij',
+                    info: 'Informacja',
+                    note: 'Uwaga'
+                }
+            }
+        };
+
+        // Helper to get translation safely
+        window.getTranslation = (lang) => {
+            if (window.translations && window.translations[lang]) {
+                return window.translations[lang];
+            }
+            return window.translations && window.translations.en ? window.translations.en : null;
+        };
+    </script>
+    
+    <!-- Loading Firebase SDK (for authentication and Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        // Using getAuth and necessary sign-in methods
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Define global variables for the app to access
+        window.app = null;
+        window.db = null;
+        window.auth = null;
+        window.userId = null;
+        
+        const initFirebase = async () => {
+            try {
+                // Global configuration variables
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+
+                if (Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey) {
+                    console.error("Firebase configuration is missing or invalid.");
+                    return;
+                }
+                
+                window.app = initializeApp(firebaseConfig);
+                window.db = getFirestore(window.app);
+                window.auth = getAuth(window.app);
+                setLogLevel('Debug'); // Enable debug logs for Firestore
+
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                
+                // Sign in immediately (non-blocking for the rest of the script flow)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(window.auth, initialAuthToken).catch(e => {
+                        console.error("Error signing in with custom token, attempting anonymous sign-in:", e);
+                        // If custom token fails, fall back to anonymous sign-in
+                        signInAnonymously(window.auth);
+                    });
+                } else {
+                    await signInAnonymously(window.auth);
+                }
+
+                // Use onAuthStateChanged to ensure Firestore operations start ONLY after successful authentication/sign-in.
+                onAuthStateChanged(window.auth, (user) => {
+                    if (user) {
+                        window.userId = user.uid;
+                        console.log("Firebase Auth Ready. User ID:", window.userId);
+                        
+                        // Update the display immediately
+                        const userIdDisplay = document.getElementById('userIdDisplay');
+                        if (userIdDisplay) {
+                             userIdDisplay.textContent = window.userId;
+                        }
+                        
+                        // Now that we have the userId and Auth is ready, we can initialize data listeners
+                        initDataListeners(window.db, window.userId, appId);
+                    } else {
+                        window.userId = null;
+                        console.log("Firebase: User signed out or not authenticated. Falling back to default app ID.");
+                    }
+                });
+                
+            } catch (error) {
+                console.error("Error initializing Firebase or signing in:", error);
+            }
+        };
+
+        const initDataListeners = (db, userId, appId) => {
+            if (!db || !userId) {
+                console.error("Database or User ID is not ready. Aborting data listeners setup.");
+                return;
+            }
+
+            // ----------------------------------------------------------------------
+            // Data Listener for Open Tasks (Private Data for the current user)
+            // ----------------------------------------------------------------------
+            // Collection path: /artifacts/{appId}/users/{userId}/openTasks
+            const tasksPath = `artifacts/${appId}/users/${userId}/openTasks`;
+            const tasksCollection = collection(db, tasksPath);
+            
+            // onSnapshot ensures real-time updates and handles initial load.
+            const unsubscribeTasks = onSnapshot(tasksCollection, (snapshot) => {
+                const tasks = snapshot.docs.map(doc => {
+                    const data = doc.data();
+                    const lang = window.currentLang || 'en';
+                    // Use translated description and assignedTo if available
+                    return {
+                        id: doc.id,
+                        ...data,
+                        description: data[`description_${lang}`] || data.description || '',
+                        assignedTo: data[`assignedTo_${lang}`] || data.assignedTo || ''
+                    };
+                });
+                
+                // Sort tasks by status (e.g., Open/In Progress first)
+                tasks.sort((a, b) => {
+                    if (a.status === 'Open' && b.status !== 'Open') return -1;
+                    if (a.status !== 'Open' && b.status === 'Open') return 1;
+                    // Then by due date or number
+                    return (a.number || 0) - (b.number || 0);
+                });
+
+                updateTasksUI(tasks);
+            }, (error) => {
+                console.error("Error listening to open tasks:", error);
+                // If there's a permission/network error, display a message
+                const taskListContainer = document.getElementById('openTasksList');
+                if (taskListContainer) {
+                    const t = window.getTranslation(window.currentLang || 'en');
+                    if (t) {
+                         taskListContainer.innerHTML = `<p class="text-red-500 text-center p-4">${t.tasks.error}</p>`;
+                    }
+                }
+            });
+            
+            // Cleanup on page unload (optional, but good practice)
+            window.addEventListener('beforeunload', unsubscribeTasks);
+
+            // Seed initial data if the collection is empty (for DEMO purposes)
+            checkAndSeedInitialData(db, tasksPath);
+        };
+
+        const checkAndSeedInitialData = async (db, tasksPath) => {
+            try {
+                // We use a specific document ID to check existence before seeding
+                const docRef = doc(db, tasksPath, "demoTask1");
+                const docSnap = await getDoc(docRef);
+
+                if (!docSnap.exists()) {
+                    console.log("Seeding initial demo tasks...");
+                    // Store task descriptions in all languages (using Hebrew as default for now)
+                    await setDoc(docRef, {
+                        number: 1,
+                        description: "מעקב אחר דשן קדם-זריעה (לקוח חקלאי א')",
+                        description_en: "Follow-up on pre-sowing fertilizer (Agricultural Client A)",
+                        description_pl: "Kontynuacja nawozu przed siewem (Klient Rolniczy A)",
+                        status: "Open",
+                        priority: "High",
+                        assignedTo: "יוסי כהן",
+                        assignedTo_en: "Yossi Cohen",
+                        assignedTo_pl: "Yossi Cohen",
+                        dueDate: "2025-09-25",
+                    });
+                    await setDoc(doc(db, tasksPath, "demoTask2"), {
+                        number: 2,
+                        description: "הצגת תחזית מכירות לרבעון 4 למנהל אזור",
+                        description_en: "Present Q4 sales forecast to regional manager",
+                        description_pl: "Prezentacja prognozy sprzedaży za Q4 dla menedżera regionalnego",
+                        status: "In Progress",
+                        priority: "Medium",
+                        assignedTo: "מנהל שיווק",
+                        assignedTo_en: "Marketing Manager",
+                        assignedTo_pl: "Menedżer Marketingu",
+                        dueDate: "2025-09-30",
+                    });
+                    await setDoc(doc(db, tasksPath, "demoTask3"), {
+                        number: 3,
+                        description: "אישור תקציב לקמפיין גידול חדש (סלק סוכר)",
+                        description_en: "Approve budget for new crop campaign (Sugar Beet)",
+                        description_pl: "Zatwierdzenie budżetu na kampanię nowej uprawy (Burak Cukrowy)",
+                        status: "Completed",
+                        priority: "Low",
+                        assignedTo: "דנה לוי",
+                        assignedTo_en: "Dana Levi",
+                        assignedTo_pl: "Dana Levi",
+                        dueDate: "2025-09-15",
+                    });
+                }
+            } catch (error) {
+                // This will catch any remaining network or permission errors
+                console.warn("Could not seed initial data (may be offline or permissions issue):", error);
+            }
+        };
+
+        // Function to update the UI with fetched tasks
+        const updateTasksUI = (tasks) => {
+            const taskListContainer = document.getElementById('openTasksList');
+            if (!taskListContainer) return;
+            
+            taskListContainer.innerHTML = ''; // Clear existing tasks
+
+            // SAFE TRANSLATION ACCESS
+            const t = window.getTranslation(window.currentLang || 'en');
+            if (!t) return; // Guard clause if translations aren't ready
+
+            if (tasks.length === 0) {
+                taskListContainer.innerHTML = `<p class="text-gray-500 text-center p-4">${t.tasks.empty}</p>`;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const statusClass = task.status === 'Open' ? 'bg-red-500' : 
+                                    task.status === 'In Progress' ? 'bg-yellow-500' : 'bg-green-500';
+                const statusTextClass = task.status === 'Open' ? 'text-red-600' : 
+                                        task.status === 'In Progress' ? 'text-yellow-600' : 'text-green-600';
+
+                const dir = window.currentLang === 'he' ? 'rtl' : 'ltr';
+                const taskElement = document.createElement('div');
+                taskElement.className = 'flex items-center p-3 border-b border-gray-100 hover:bg-gray-50 transition duration-150';
+                taskElement.setAttribute('dir', dir);
+                const statusText = task.status === 'Open' ? t.tasks.status.open : task.status === 'In Progress' ? t.tasks.status.inProgress : t.tasks.status.completed;
+                const paddingClass = dir === 'rtl' ? 'pr-4 text-right' : 'pl-4 text-left';
+                const dotMargin = dir === 'rtl' ? 'ml-1' : 'mr-1';
+                taskElement.innerHTML = `
+                    <div class="flex-shrink-0 w-8 text-center font-bold text-gray-700">${task.number}</div>
+                    <div class="flex-grow ${paddingClass}">
+                        <p class="font-semibold text-sm text-gray-800">${task.description}</p>
+                        <p class="text-xs text-gray-500">
+                            ${t.tasks.assignedTo} ${task.assignedTo || t.tasks.notAssigned} | 
+                            ${t.tasks.dueDate} ${task.dueDate || 'N/A'} | 
+                            ${t.tasks.priority} <span class="font-medium ${task.priority === 'High' ? 'text-red-500' : task.priority === 'Medium' ? 'text-yellow-500' : 'text-gray-500'}">${task.priority || ''}</span>
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium ${statusTextClass} bg-gray-100 border border-gray-300">
+                            <span class="w-2 h-2 h-2 rounded-full ${dotMargin} ${statusClass}"></span>
+                            ${statusText}
+                        </span>
+                    </div>
+                `;
+                taskListContainer.appendChild(taskElement);
+            });
+        };
+
+        // Initialize Firebase on window load
+        window.onload = initFirebase;
+    </script>
+    
+    <style>
+        /* General layout styles */
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        body[dir="rtl"] {
+            direction: rtl;
+            text-align: right;
+        }
+        body[dir="ltr"] {
+            direction: ltr;
+            text-align: left;
+        }
+        .container-padding {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        @media (min-width: 640px) {
+            .container-padding {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        /* Custom scrollbar for task list */
+        .task-list-scroll {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .task-list-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .task-list-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1; /* slate-300 */
+            border-radius: 4px;
+        }
+        .task-list-scroll::-webkit-scrollbar-track {
+            background-color: #f7f7f7;
+        }
+    </style>
+</head>
+
+<body class="bg-adama-gray min-h-screen">
+    
+    <!-- Header -->
+    <header class="bg-adama-blue text-white shadow-lg sticky top-0 z-10">
+        <div class="container-padding mx-auto flex justify-between items-center py-4">
+            <h1 class="text-xl sm:text-2xl font-bold" data-translate="header.title">
+                פגישת מכירות כללית <span class="text-adama-green text-3xl">|</span> DEMO פולין (ספטמבר)
+            </h1>
+            <div class="flex items-center space-x-4 rtl:space-x-reverse">
+                <!-- Language Switcher -->
+                <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                    <button id="langBtn" class="bg-adama-light-blue hover:bg-blue-600 text-white font-semibold py-2 px-3 rounded-lg transition duration-300 shadow-md text-sm">
+                        <span data-translate="lang.en">English</span> / <span data-translate="lang.pl">Polski</span>
+                    </button>
+                </div>
+                <!-- User ID will be updated by JS after successful auth -->
+                <p class="text-sm hidden sm:block" data-translate="header.userId">User ID (for sharing): <span id="userIdDisplay" class="font-mono bg-adama-light-blue p-1 rounded text-xs">Loading...</span></p>
+                <button class="bg-adama-green hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 shadow-md" data-translate="header.viewMonthly">
+                    צפה בסיכום חודשי
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-padding mx-auto py-8">
+
+        <!-- Section 1: Monthly Overview and Key Products (Two Columns) -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- Right Column (General Month Description & Growth) -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="rtl">
+                <h2 class="text-2xl font-semibold mb-4 text-adama-blue flex items-center justify-end">
+                    <!-- Icon for Month Overview (Calendar) - Adjusted margin for RTL -->
+                    <svg class="w-6 h-6 ml-3 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    סקירה כללית: ספטמבר ופיתוח גידולים (פולין)
+                </h2>
+                <p class="text-gray-700 mb-4 leading-relaxed text-right">
+                    ספטמבר הוא חודש מעבר קריטי בפולין. אנו מסכמים את קציר הקיץ עם גידולי מפתח כמו <strong class="text-adama-green">תפוחי אדמה, סלק סוכר ותירס (Maize)</strong>, ובמקביל מתחילים בזריעה של גידולי החורף.
+                    <br>
+                    הפעילות המרכזית כרגע היא <strong class="text-adama-green">הכנת הקרקע וזריעת חיטת חורף</strong> וכן קטיף <strong class="text-adama-green">פירות (תפוחים)</strong> וירקות מאוחרים. הדגש העיקרי הוא על פתרונות קדם-זריעה ודשנים ראשוניים.
+                </p>
+                <p class="text-sm text-adama-blue font-medium mt-4 text-right">
+                    <a href="https://www.gov.pl/web/agriculture" target="_blank" class="hover:underline flex items-center justify-end">
+                        קישור לאתר משרד החקלאות הפולני
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V8m-4-2h4m-4 0l4-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </a>
+                </p>
+            </div>
+
+            <!-- Left Column (Key Items Sold Last Year) -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Product List (Package) - Icon on the left -->
+                    <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                    <span data-translate="keyProducts.title">Key Products Sold (Previous Year, in Tons)</span>
+                </h2>
+                <!-- Updated and sorted list with quantities in TON -->
+                <ul class="space-y-2 text-gray-700 text-left" dir="ltr">
+                    <li class="flex justify-between items-center text-sm border-b pb-1">
+                        <span class="font-medium text-adama-light-blue">Prima-Protect</span>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">קוטל פטריות (תירס/סלק)</span>
+                        <span class="font-bold">7.0 טון</span>
+                    </li>
+                    <li class="flex justify-between items-center text-sm border-b pb-1">
+                        <span class="font-medium text-adama-light-blue">Agro-Master 300</span>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">קוטל עשבים (קדם-זריעה)</span>
+                        <span class="font-bold">5.5 טון</span>
+                    </li>
+                    <li class="flex justify-between items-center text-sm border-b pb-1">
+                        <span class="font-medium text-adama-light-blue">Nova-Nitro</span>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">דשן מורכב (חיטה חורף)</span>
+                        <span class="font-bold">3.0 טון</span>
+                    </li>
+                    <li class="flex justify-between items-center text-sm pb-1">
+                        <span class="font-medium text-adama-light-blue">Phosphor-One</span>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">דשן זרחתי</span>
+                        <span class="font-bold">1.8 טון</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 2: Geospatial and Weather Data -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- Map Card: Rainfall and Key Crops (Left side, takes 2 columns) -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Map (Globe) -->
+                    <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5M21 12.79A9 9 0 1111.21 3 10 10 0 0121 12.79z"></path></svg>
+                    <span data-translate="map.title">Agricultural Activity Map (September, Poland)</span>
+                </h2>
+                <!-- Updated Placeholder for the Map with Mock Data -->
+                <div class="bg-gray-200 min-h-96 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-400 p-4">
+                    <div class="text-left text-gray-700 space-y-3 w-full" dir="ltr">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-base" id="mapRegionsContent">
+                            <div class="bg-white p-4 rounded-lg shadow-sm" id="mapRegion1">
+                                <p class="font-semibold text-adama-green mb-2" data-translate="map.region1.title">South Region (Małopolska, Śląsk)</p>
+                                <ul class="list-disc text-sm space-y-1.5 ml-5 text-gray-700" id="mapRegion1List">
+                                    <li data-translate="map.region1.item1"><strong>Krakow Area:</strong> Corn harvest completion (85% done), sugar beet harvest ongoing</li>
+                                    <li data-translate="map.region1.item2"><strong>Katowice Area:</strong> Winter wheat sowing started, 40% of planned area</li>
+                                    <li data-translate="map.region1.item3"><strong>Key Crops:</strong> Corn (12,000 ha), Sugar Beet (8,500 ha), Winter Wheat (15,000 ha)</li>
+                                    <li data-translate="map.region1.item4"><strong>Current Activity:</strong> Pre-sowing fertilizer applications, soil preparation</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-sm" id="mapRegion2">
+                                <p class="font-semibold text-adama-green mb-2" data-translate="map.region2.title">Central Region (Mazowsze, Łódzkie)</p>
+                                <ul class="list-disc text-xs space-y-1 ml-4 text-gray-700" id="mapRegion2List">
+                                    <li data-translate="map.region2.item1"><strong>Warsaw Area:</strong> Pre-sowing treatments for winter wheat fields</li>
+                                    <li data-translate="map.region2.item2"><strong>Łódź Area:</strong> Potato harvest in final stages, apple orchards harvesting</li>
+                                    <li data-translate="map.region2.item3"><strong>Key Crops:</strong> Winter Wheat (22,000 ha), Potatoes (6,800 ha), Apples (3,200 ha)</li>
+                                    <li data-translate="map.region2.item4"><strong>Current Activity:</strong> Herbicide applications, late vegetable harvest</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-sm" id="mapRegion3">
+                                <p class="font-semibold text-adama-green mb-2" data-translate="map.region3.title">North Region (Pomorskie, Kujawsko-Pomorskie)</p>
+                                <ul class="list-disc text-xs space-y-1 ml-4 text-gray-700" id="mapRegion3List">
+                                    <li data-translate="map.region3.item1"><strong>Gdansk Area:</strong> Potato tuber disease monitoring, storage preparation</li>
+                                    <li data-translate="map.region3.item2"><strong>Bydgoszcz Area:</strong> Sugar beet harvest peak, rapeseed field preparation</li>
+                                    <li data-translate="map.region3.item3"><strong>Key Crops:</strong> Potatoes (9,500 ha), Sugar Beet (11,200 ha), Rape (7,800 ha)</li>
+                                    <li data-translate="map.region3.item4"><strong>Current Activity:</strong> Disease control treatments, storage facility maintenance</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-sm" id="mapRegion4">
+                                <p class="font-semibold text-adama-green mb-2" data-translate="map.region4.title">East Region (Lubelskie, Podlaskie)</p>
+                                <ul class="list-disc text-xs space-y-1 ml-4 text-gray-700" id="mapRegion4List">
+                                    <li data-translate="map.region4.item1"><strong>Lublin Area:</strong> Late corn varieties still in field, winter wheat planning</li>
+                                    <li data-translate="map.region4.item2"><strong>Bialystok Area:</strong> Early winter crop sowing, grassland management</li>
+                                    <li data-translate="map.region4.item3"><strong>Key Crops:</strong> Corn (10,500 ha), Winter Wheat (18,000 ha), Rye (5,200 ha)</li>
+                                    <li data-translate="map.region4.item4"><strong>Current Activity:</strong> Field assessments, seed preparation for winter crops</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                            <p class="text-xs font-semibold text-adama-blue mb-1" data-translate="map.summary.title">Weather & Disease Risk Summary:</p>
+                            <p class="text-xs text-gray-700" data-translate="map.summary.text">Moderate disease pressure in potato fields (North), optimal soil moisture for sowing (Central), harvest delays expected in South due to recent rainfall.</p>
+                        </div>
+                        <p class="text-xs text-gray-500 italic" data-translate="map.note">
+                            Data based on regional agricultural reports. Crop areas in hectares (ha). The realistic map area will display disease risks and regional moisture levels.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Card: Weekly Forecast and Market Analysis (Right side, takes 1 column) -->
+            <div class="lg:col-span-1 space-y-6">
+            <!-- Weather Card: Weekly Forecast -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <!-- Title changed to Weekly Forecast -->
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Weather (Sun/Rain) - Icon on the left -->
+                    <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <span data-translate="weather.title">Weekly Forecast: Temperature and Rain (September)</span>
+                </h2>
+                <!-- Week 1: September 1-7 -->
+                <div class="mb-4">
+                    <p class="text-sm font-semibold text-gray-700 mb-2 text-center">Week 1 (Sep 1-7)</p>
+                    <div class="grid grid-cols-7 text-center border-b pb-2 mb-2 font-semibold text-gray-600 text-xs">
+                        <span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                    </div>
+                    <div class="grid grid-cols-7 text-center gap-1.5" dir="ltr">
+                        <div class="p-2 rounded-lg bg-blue-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            <p class="text-xs text-blue-600 font-medium">Rain</p>
+                            <p class="font-bold text-gray-800 text-xs">14°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-yellow-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Cloudy</p>
+                            <p class="font-bold text-gray-800 text-xs">18°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-blue-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            <p class="text-xs text-blue-600 font-medium">Rain</p>
+                            <p class="font-bold text-gray-800 text-xs">15°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-gray-100">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Sun</p>
+                            <p class="font-bold text-gray-800 text-xs">19°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-yellow-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Cloudy</p>
+                            <p class="font-bold text-gray-800 text-xs">17°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-blue-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            <p class="text-xs text-blue-600 font-medium">Rain</p>
+                            <p class="font-bold text-gray-800 text-xs">16°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-gray-100">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Sun</p>
+                            <p class="font-bold text-gray-800 text-xs">20°C</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Week 2: September 8-14 -->
+                <div>
+                    <p class="text-sm font-semibold text-gray-700 mb-2 text-center">Week 2 (Sep 8-14)</p>
+                    <div class="grid grid-cols-7 text-center border-b pb-2 mb-2 font-semibold text-gray-600 text-xs">
+                        <span>14</span><span>13</span><span>12</span><span>11</span><span>10</span><span>9</span><span>8</span>
+                    </div>
+                    <div class="grid grid-cols-7 text-center gap-1.5" dir="ltr">
+                        <div class="p-2 rounded-lg bg-gray-100">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Sun</p>
+                            <p class="font-bold text-gray-800 text-xs">21°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-yellow-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Cloudy</p>
+                            <p class="font-bold text-gray-800 text-xs">19°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-blue-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            <p class="text-xs text-blue-600 font-medium">Rain</p>
+                            <p class="font-bold text-gray-800 text-xs">16°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-gray-100">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Sun</p>
+                            <p class="font-bold text-gray-800 text-xs">22°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-yellow-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Cloudy</p>
+                            <p class="font-bold text-gray-800 text-xs">18°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-blue-50">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            <p class="text-xs text-blue-600 font-medium">Rain</p>
+                            <p class="font-bold text-gray-800 text-xs">15°C</p>
+                        </div>
+                        <div class="p-2 rounded-lg bg-gray-100">
+                            <svg class="w-5 h-5 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <p class="text-xs text-yellow-600 font-medium">Sun</p>
+                            <p class="font-bold text-gray-800 text-xs">20°C</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4 text-center">Forecast data is based on the regional manager's location (Central Poland).</p>
+            </div>
+            
+            <!-- Market Analysis (moved here, below forecast, in a box) -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Analysis (Chart) - Icon on the left -->
+                    <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M18 10h4M4 18h4m-2-4v4m-2-4v4M3 3h18v18H3z"></path></svg>
+                    <span data-translate="marketAnalysis.title">Market Analysis (Marketing Manager)</span>
+                </h2>
+                <div class="space-y-4 text-gray-700 text-sm text-left" dir="ltr">
+                    <p class="font-semibold text-adama-blue" data-translate="marketAnalysis.subtitle">Key Market Trends:</p>
+                    <ul class="list-disc pl-5 space-y-1" dir="ltr">
+                        <li data-translate="marketAnalysis.trend1">12% increase in demand for winter wheat-specific herbicides.</li>
+                        <li data-translate="marketAnalysis.trend2">Slight decrease in global complex fertilizer prices.</li>
+                        <li data-translate="marketAnalysis.trend3">Growing need for ecological solutions, with high sales potential for bio-control products.</li>
+                    </ul>
+                    <p class="text-xs italic text-gray-500 pt-2 border-t" data-translate="marketAnalysis.note">
+                        This object contains the sales and marketing analysis summary prepared by the marketing manager.
+                    </p>
+                    <p class="text-sm mt-3">
+                        <a href="#" class="text-adama-blue hover:text-adama-green hover:underline font-medium" data-translate="marketAnalysis.fullReport">View Full Marketing Report</a>
+                    </p>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Sales Performance -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+            <!-- Right Column (Sales Insights and Trends) -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-between" dir="ltr">
+                    <span class="flex items-center">
+                        <!-- Icon for Insights (Lightbulb) - Icon on the left -->
+                        <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span data-translate="salesInsights.title">TRENDS last year compare to RFC</span>
+                    </span>
+                    <button id="trendsToggleBtn" class="bg-adama-light-blue hover:bg-blue-600 text-white text-xs font-medium py-1.5 px-3 rounded-full transition duration-300" data-translate="salesInsights.toggleBtn">
+                        LAST month ACTUALS
+                    </button>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-left" dir="ltr">
+                    <!-- Positive Deviations -->
+                    <div>
+                        <p class="font-semibold text-adama-blue mb-2 flex items-center justify-start">
+                            <span class="text-adama-green mr-1 font-bold text-xl">+</span> <span data-translate="salesInsights.positive">Positive Deviations from Forecast</span>
+                        </p>
+                        <ul class="space-y-1 text-gray-700" id="positiveDeviations" dir="ltr">
+                            <li class="flex justify-between border-b border-adama-green/30 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.pos1">Product Family A</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-adama-green font-bold">+18%</span>
+                            </li>
+                            <li class="flex justify-between border-b border-adama-green/30 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.pos2">Active Ingredient X (Field Crops)</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-adama-green font-bold">+12%</span>
+                            </li>
+                            <li class="flex justify-between border-b border-adama-green/30 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.pos3">Item 1234 (Pest Control)</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-adama-green font-bold">+25%</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Negative Deviations -->
+                    <div>
+                        <p class="font-semibold text-adama-blue mb-2 flex items-center justify-start">
+                            <span class="text-red-500 mr-1 font-bold text-xl">-</span> <span data-translate="salesInsights.negative">Negative Deviations from Forecast</span>
+                        </p>
+                        <ul class="space-y-1 text-gray-700" id="negativeDeviations" dir="ltr">
+                            <li class="flex justify-between border-b border-red-300 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.neg1">Product Group 4</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-red-500 font-bold">-7%</span>
+                            </li>
+                            <li class="flex justify-between border-b border-red-300 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.neg2">Active Ingredient Y (Late Vegetables)</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-red-500 font-bold">-15%</span>
+                            </li>
+                            <li class="flex justify-between border-b border-red-300 pb-1">
+                                <div class="flex-1">
+                                    <span data-translate="salesInsights.items.neg3">Item 5678 (Fertilizer)</span>
+                                    <a href="#" class="text-xs text-adama-blue hover:text-adama-green ml-2 hover:underline">[expand]</a>
+                                </div>
+                                <span class="text-red-500 font-bold">-10%</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4 italic" dir="ltr" data-translate="salesInsights.note">
+                    Comparison to previous year and current forecast. Data shows general trends.
+                </p>
+            </div>
+
+            <!-- Right Column (4-Week Calendar) - Moved here from Section 4 -->
+            <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Calendar (Activity) - Icon on the left -->
+                    <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span data-translate="calendar.title">Activity Calendar (Next 4 Weeks)</span>
+                </h2>
+                <div id="calendar" class="space-y-4 text-left" dir="ltr">
+                    <!-- Demo Calendar Data -->
+                    <div class="border-b pb-2">
+                        <p class="font-bold text-gray-800">שבוע 1 (24 ספט' - 30 ספט')</p>
+                        <ul class="text-sm list-disc pr-4 text-gray-700">
+                            <li>סקר לקוחות וניתוח מתחרים.</li>
+                            <li>פגישת אסטרטגיה עם מנהל אזור.</li>
+                        </ul>
+                    </div>
+                    <div class="border-b pb-2">
+                        <p class="font-bold text-gray-800">שבוע 2 (01 אוק' - 07 אוק')</p>
+                        <ul class="text-sm list-disc pr-4 text-gray-700">
+                            <li>השקת קמפיין חדש לחיטת חורף.</li>
+                            <li>ביקור שטח עם לקוחות מפתח.</li>
+                        </ul>
+                    </div>
+                    <div class="border-b pb-2">
+                        <p class="font-bold text-gray-800">שבוע 3 (08 אוק' - 14 אוק')</p>
+                        <ul class="text-sm list-disc pr-4 text-gray-700">
+                            <li>הדרכת צוות על מוצרים חדשים.</li>
+                            <li>בדיקת מלאי ותחזוקת מערכת.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800">שבוע 4 (15 אוק' - 21 אוק')</p>
+                        <ul class="text-sm list-disc pr-4 text-gray-700">
+                            <li>הכנה לסיכום רבעוני.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Sales Forecast vs. Actual (Bar Chart/Table) and Calendar -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- Right Column (Bar Chart / Table) - moved to right -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h2 class="text-xl font-semibold mb-4 text-adama-blue flex items-center justify-between" dir="ltr">
+                    <span class="flex items-center">
+                        <!-- Icon for Chart (Bar Chart) - Icon on the left -->
+                        <svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.954 9.954 0 0112 2a10 10 0 0110 10c0 4.25-3.08 7.828-7.25 9.47L12 21v-8M7 11.055A9.954 9.954 0 005 12a10 10 0 0010 10c4.25 0 7.828-3.08 9.47-7.25L22 12v-8M7 11.055z"></path></svg>
+                        <span data-translate="forecast.title">Monthly Forecast vs. Actual Sales (Year to Date)</span>
+                    </span>
+                    <button id="toggleViewBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium py-1 px-3 rounded-full transition duration-300">
+                        הצג כטבלה
+                    </button>
+                </h2>
+                
+                <!-- Chart View (Initial) -->
+                <div id="chartView" class="h-80">
+                    <canvas id="salesChart"></canvas>
+                </div>
+
+                <!-- Table View (Hidden initially) -->
+                <div id="tableView" class="hidden" dir="rtl">
+                    <div class="mb-4 flex space-x-2 justify-end text-sm">
+                        <span class="text-gray-600 ml-2">מיין לפי:</span>
+                        <select id="sortDropdown" class="border border-gray-300 rounded-md p-1 text-right">
+                            <option value="revenue">הכנסות (ברירת מחדל)</option>
+                            <option value="positiveDeviation">סטייה חיובית (ראשון)</option>
+                            <option value="negativeDeviation">סטייה שלילית</option>
+                            <option value="absoluteDeviation">סטייה מוחלטת</option>
+                        </select>
+                        <select id="drilldownDropdown" class="border border-gray-300 rounded-md p-1 text-right">
+                            <option value="productGroup">קבוצת מוצרים</option>
+                            <option value="valueFamily">משפחת ערך</option>
+                            <option value="ai">חומר פעיל (AI)</option>
+                            <option value="item">פריט</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 text-sm text-right">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">תיאור</th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">תחזית</th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">בפועל</th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">סטייה ($)</th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">סטייה (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Table data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2" data-translate="forecast.note">הנתונים מוצגים בפורמט TOP 10 + שארית (פריט 11).</p>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Section 5: Open Tasks for Attendees (Scrollable) -->
+        <section class="mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100" dir="ltr">
+                <h2 class="text-2xl font-semibold mb-4 text-adama-blue flex items-center justify-start">
+                    <!-- Icon for Tasks (Checklist) - Icon on the left -->
+                    <svg class="w-6 h-6 mr-3 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    <span data-translate="tasks.title">Open Tasks for Attendees (Tasks created by manager for the team)</span>
+                </h2>
+                <div class="task-list-scroll rounded-lg border border-gray-200">
+                    <div id="openTasksList">
+                        <!-- Tasks will be injected here by the updateTasksUI JS function -->
+                        <p class="text-gray-500 text-center p-4" id="tasksLoadingMsg">טוען משימות...</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4 text-center">
+                    הנתונים נטענים מ-Firestore כדוגמה למשימות פתוחות.
+                </p>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- JavaScript for Dynamic Functionality (Chart and Table) -->
+    <script>
+        // Move switchLanguage to window so it's globally accessible (defined at the end of body to ensure DOM access)
+        window.switchLanguage = (lang) => {
+            window.currentLang = lang;
+            
+            // Safe Access to translations using helper
+            const t = window.getTranslation(lang);
+            if (!t) return; // Exit if translations are not ready
+
+            
+            // Update HTML lang and dir attributes (always LTR for English and Polish)
+            document.documentElement.lang = lang;
+            document.documentElement.dir = 'ltr';
+            document.body.dir = 'ltr';
+            
+            // Update header
+            document.querySelector('h1[data-translate="header.title"]').innerHTML = t.header.title.replace('|', '<span class="text-adama-green text-3xl">|</span>');
+            const userIdEl = document.querySelector('p[data-translate="header.userId"]');
+            if (userIdEl) {
+                const span = userIdEl.querySelector('span');
+                userIdEl.innerHTML = t.header.userId + ' ';
+                if (span) userIdEl.appendChild(span);
+            }
+            const viewMonthlyBtn = document.querySelector('button[data-translate="header.viewMonthly"]');
+            if (viewMonthlyBtn) viewMonthlyBtn.textContent = t.header.viewMonthly;
+            
+            // Update language button
+            const langBtn = document.getElementById('langBtn');
+            if (langBtn) {
+                langBtn.innerHTML = `<span>${t.lang.en}</span> / <span>${t.lang.pl}</span>`;
+            }
+            
+            // Update monthly overview (always LTR)
+            const monthlyOverviewSection = document.querySelector('.lg\\:col-span-2');
+            if (monthlyOverviewSection) {
+                monthlyOverviewSection.setAttribute('dir', 'ltr');
+            }
+            const monthlyTitle = document.querySelector('.lg\\:col-span-2 h2');
+            if (monthlyTitle) {
+                monthlyTitle.className = `text-2xl font-semibold mb-4 text-adama-blue flex items-center justify-start`;
+                monthlyTitle.setAttribute('dir', 'ltr');
+                monthlyTitle.innerHTML = `<svg class="w-6 h-6 mr-3 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>${t.monthlyOverview.title}`;
+            }
+            const monthlyDesc = document.querySelector('.lg\\:col-span-2 p.text-gray-700');
+            if (monthlyDesc) {
+                monthlyDesc.className = `text-gray-700 mb-4 leading-relaxed text-left`;
+                monthlyDesc.setAttribute('dir', 'ltr');
+                monthlyDesc.innerHTML = t.monthlyOverview.description.split('\n').join('<br>');
+            }
+            const monthlyLink = document.querySelector('.lg\\:col-span-2 a');
+            if (monthlyLink) {
+                const linkParent = monthlyLink.parentElement;
+                linkParent.className = `text-sm text-adama-blue font-medium mt-4 text-left`;
+                linkParent.setAttribute('dir', 'ltr');
+                monthlyLink.className = `hover:underline flex items-center justify-start`;
+                monthlyLink.innerHTML = t.monthlyOverview.link + ` <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V8m-4-2h4m-4 0l4-4M14 4h6m0 0v6m0-6L10 14"></path></svg>`;
+            }
+            
+            // Update key products (always LTR)
+            const productsTitle = document.querySelectorAll('.bg-white h2')[1];
+            if (productsTitle) {
+                productsTitle.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>${t.keyProducts.title}`;
+            }
+            const productsList = document.querySelectorAll('.bg-white ul.space-y-2 li');
+            t.keyProducts.products.forEach((product, idx) => {
+                if (productsList[idx]) {
+                    productsList[idx].innerHTML = `<span class="font-medium text-adama-light-blue">${product.name}</span><span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">${product.desc}</span><span class="font-bold">${product.qty}</span>`;
+                }
+            });
+            
+            // Update map section (always LTR)
+            const mapTitle = document.querySelectorAll('.bg-white h2')[2];
+            if (mapTitle) {
+                mapTitle.className = `text-xl font-semibold mb-4 text-adama-blue flex items-center justify-start`;
+                mapTitle.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5M21 12.79A9 9 0 1111.21 3 10 10 0 0121 12.79z"></path></svg>${t.map.title}`;
+            }
+            const mapContainer = document.querySelector('.bg-gray-200');
+            if (mapContainer) {
+                mapContainer.setAttribute('dir', 'ltr');
+                const mapContent = mapContainer.querySelector('div');
+                if (mapContent) mapContent.setAttribute('dir', 'ltr');
+            }
+            // Map subtitle removed - no longer needed
+            // Update map regions content
+            const updateMapRegion = (regionId, regionData) => {
+                const regionEl = document.getElementById(regionId);
+                if (regionEl) {
+                    const titleEl = regionEl.querySelector('p.font-semibold');
+                    if (titleEl) titleEl.textContent = regionData.title;
+                    const listEl = regionEl.querySelector('ul');
+                    if (listEl) {
+                        const items = listEl.querySelectorAll('li');
+                        if (items.length >= 4) {
+                            items[0].innerHTML = regionData.item1;
+                            items[1].innerHTML = regionData.item2;
+                            items[2].innerHTML = regionData.item3;
+                            items[3].innerHTML = regionData.item4;
+                        }
+                    }
+                }
+            };
+            updateMapRegion('mapRegion1', t.map.region1);
+            updateMapRegion('mapRegion2', t.map.region2);
+            updateMapRegion('mapRegion3', t.map.region3);
+            updateMapRegion('mapRegion4', t.map.region4);
+            // Update summary
+            const summaryTitle = document.querySelector('.bg-blue-50 p.font-semibold');
+            if (summaryTitle) summaryTitle.textContent = t.map.summary.title;
+            const summaryText = document.querySelector('.bg-blue-50 p.text-gray-700');
+            if (summaryText) summaryText.textContent = t.map.summary.text;
+            // Update map note
+            const mapNote = document.querySelector('.bg-gray-200 p.text-xs.italic');
+            if (mapNote) {
+                mapNote.textContent = t.map.note;
+                mapNote.setAttribute('dir', 'ltr');
+            }
+            
+            // Update weather section
+            const weatherTitle = document.querySelectorAll('.bg-white h2')[3];
+            if (weatherTitle) {
+                weatherTitle.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>${t.weather.title}`;
+            }
+            const weatherDays = document.querySelectorAll('.grid.grid-cols-7 span');
+            t.weather.days.forEach((day, idx) => {
+                if (weatherDays[idx]) weatherDays[idx].textContent = day;
+            });
+            const weatherNote = document.querySelector('.bg-white p.text-xs.text-gray-500.mt-4');
+            if (weatherNote) {
+                weatherNote.textContent = 'Forecast data is based on the regional manager\'s location (Central Poland).';
+                weatherNote.className = 'text-xs text-gray-500 mt-4 text-center';
+            }
+            
+            // Update market analysis (now below forecast)
+            const marketTitle = document.querySelector('[data-translate="marketAnalysis.title"]');
+            if (marketTitle) {
+                const parent = marketTitle.closest('h2');
+                if (parent) {
+                    parent.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M18 10h4M4 18h4m-2-4v4m-2-4v4M3 3h18v18H3z"></path></svg><span data-translate="marketAnalysis.title">${t.marketAnalysis.title}</span>`;
+                }
+            }
+            const marketSubtitle = document.querySelector('[data-translate="marketAnalysis.subtitle"]');
+            if (marketSubtitle) marketSubtitle.textContent = t.marketAnalysis.subtitle;
+            const marketTrend1 = document.querySelector('[data-translate="marketAnalysis.trend1"]');
+            if (marketTrend1) marketTrend1.textContent = t.marketAnalysis.trend1;
+            const marketTrend2 = document.querySelector('[data-translate="marketAnalysis.trend2"]');
+            if (marketTrend2) marketTrend2.textContent = t.marketAnalysis.trend2;
+            const marketTrend3 = document.querySelector('[data-translate="marketAnalysis.trend3"]');
+            if (marketTrend3) marketTrend3.textContent = t.marketAnalysis.trend3;
+            const marketNote = document.querySelector('[data-translate="marketAnalysis.note"]');
+            if (marketNote) marketNote.textContent = t.marketAnalysis.note;
+            const marketLink = document.querySelector('[data-translate="marketAnalysis.fullReport"]');
+            if (marketLink) marketLink.textContent = t.marketAnalysis.fullReport;
+            
+            // Update sales insights
+            const insightsTitle = document.querySelector('[data-translate="salesInsights.title"]');
+            if (insightsTitle) {
+                insightsTitle.textContent = t.salesInsights.title;
+                const parent = insightsTitle.closest('h2');
+                if (parent) {
+                    const toggleBtn = parent.querySelector('#trendsToggleBtn');
+                    if (toggleBtn) {
+                        toggleBtn.textContent = t.salesInsights.toggleBtn;
+                        toggleBtn.setAttribute('data-current', 'actuals');
+                        toggleBtn.onclick = () => {
+                            const current = toggleBtn.getAttribute('data-current');
+                            if (current === 'actuals') {
+                                toggleBtn.textContent = t.salesInsights.toggleBtnAlt;
+                                toggleBtn.setAttribute('data-current', 'year');
+                            } else {
+                                toggleBtn.textContent = t.salesInsights.toggleBtn;
+                                toggleBtn.setAttribute('data-current', 'actuals');
+                            }
+                        };
+                    }
+                }
+            }
+            const posTitle = document.querySelector('.lg\\:col-span-2 p.font-semibold span.text-adama-green');
+            if (posTitle) {
+                const parent = posTitle.parentElement;
+                parent.innerHTML = `<span class="text-adama-green mr-1 font-bold text-xl">+</span> ${t.salesInsights.positive}`;
+            }
+            const negTitle = document.querySelector('.lg\\:col-span-2 p.font-semibold span.text-red-500');
+            if (negTitle) {
+                const parent = negTitle.parentElement;
+                parent.innerHTML = `<span class="text-red-500 mr-1 font-bold text-xl">-</span> ${t.salesInsights.negative}`;
+            }
+            // Update sales insights items
+            const posItems = document.querySelectorAll('#positiveDeviations li span[data-translate]');
+            if (posItems.length >= 3) {
+                posItems[0].textContent = t.salesInsights.items.pos1;
+                posItems[1].textContent = t.salesInsights.items.pos2;
+                posItems[2].textContent = t.salesInsights.items.pos3;
+            }
+            const negItems = document.querySelectorAll('#negativeDeviations li span[data-translate]');
+            if (negItems.length >= 3) {
+                negItems[0].textContent = t.salesInsights.items.neg1;
+                negItems[1].textContent = t.salesInsights.items.neg2;
+                negItems[2].textContent = t.salesInsights.items.neg3;
+            }
+            const insightsNote = document.querySelector('.lg\\:col-span-2 p.text-xs.text-gray-500.mt-4.italic');
+            if (insightsNote) insightsNote.textContent = t.salesInsights.note;
+            
+            // Update forecast section
+            const forecastTitle = document.querySelectorAll('.bg-white h2')[6];
+            if (forecastTitle) {
+                forecastTitle.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.954 9.954 0 0112 2a10 10 0 0110 10c0 4.25-3.08 7.828-7.25 9.47L12 21v-8M7 11.055A9.954 9.954 0 005 12a10 10 0 0010 10c4.25 0 7.828-3.08 9.47-7.25L22 12v-8M7 11.055z"></path></svg>${t.forecast.title}`;
+            }
+            const toggleBtn = document.getElementById('toggleViewBtn');
+            if (toggleBtn) {
+                // Use window.currentView to avoid ReferenceError
+                toggleBtn.textContent = window.currentView === 'chart' ? t.forecast.showTable : t.forecast.showChart;
+            }
+            const sortLabel = document.querySelector('#sortDropdown').previousElementSibling;
+            if (sortLabel) sortLabel.textContent = t.forecast.sortBy;
+            const sortDropdown = document.getElementById('sortDropdown');
+            if (sortDropdown) {
+                sortDropdown.innerHTML = Object.entries(t.forecast.sortOptions).map(([key, val]) => 
+                    `<option value="${key}">${val}</option>`
+                ).join('');
+            }
+            const drilldownDropdown = document.getElementById('drilldownDropdown');
+            if (drilldownDropdown) {
+                drilldownDropdown.innerHTML = Object.entries(t.forecast.drilldown).map(([key, val]) => 
+                    `<option value="${key}">${val}</option>`
+                ).join('');
+            }
+            
+            // Update calendar
+            const calendarTitle = document.querySelectorAll('.bg-white h2')[7];
+            if (calendarTitle) {
+                calendarTitle.innerHTML = `<svg class="w-5 h-5 mr-2 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>${t.calendar.title}`;
+            }
+            const calendarWeeks = document.querySelectorAll('#calendar > div');
+            t.calendar.weeks.forEach((week, idx) => {
+                if (calendarWeeks[idx]) {
+                    calendarWeeks[idx].innerHTML = `<p class="font-bold text-gray-800">${week.period}</p><ul class="text-sm list-disc pl-4 text-gray-700">${week.tasks.map(task => `<li>${task}</li>`).join('')}</ul>`;
+                }
+            });
+            
+            // Update tasks section
+            const tasksTitle = document.querySelectorAll('.bg-white h2')[8];
+            if (tasksTitle) {
+                tasksTitle.className = `text-2xl font-semibold mb-4 text-adama-blue flex items-center justify-start`;
+                tasksTitle.innerHTML = `<svg class="w-6 h-6 mr-3 text-adama-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>${t.tasks.title}`;
+            }
+            const tasksNote = document.querySelector('.bg-white p.text-xs.text-gray-500.mt-4.text-center');
+            if (tasksNote) tasksNote.textContent = t.tasks.note;
+            const tasksLoadingMsg = document.getElementById('tasksLoadingMsg');
+            if (tasksLoadingMsg) tasksLoadingMsg.textContent = t.tasks.loading;
+            
+            // Update sales data names
+            if (window.salesData) {
+                window.salesData = [
+                    { id: 'g1', name: t.salesData.productGroupA, forecast: 120000, actual: 125000, drillable: true },
+                    { id: 'g2', name: t.salesData.productGroupB, forecast: 95000, actual: 100000, drillable: true },
+                    { id: 'g3', name: t.salesData.productGroupC, forecast: 80000, actual: 75000, drillable: true },
+                    { id: 'g4', name: t.salesData.productGroupD, forecast: 60000, actual: 68000, drillable: true },
+                    { id: 'g5', name: t.salesData.valueFamily1, forecast: 45000, actual: 40000, drillable: true },
+                    { id: 'g6', name: t.salesData.valueFamily2, forecast: 30000, actual: 33000, drillable: true },
+                    { id: 'g7', name: t.salesData.activeIngredientX, forecast: 25000, actual: 30000, drillable: false },
+                    { id: 'g8', name: t.salesData.activeIngredientY, forecast: 20000, actual: 18000, drillable: false },
+                    { id: 'g9', name: t.salesData.item1234, forecast: 15000, actual: 19000, drillable: false },
+                    { id: 'g10', name: t.salesData.item5678, forecast: 10000, actual: 8000, drillable: false },
+                    { id: 'g11', name: t.salesData.remainder, forecast: 100000, actual: 95000, drillable: false },
+                ];
+                if (window.currentSalesData) {
+                    window.currentSalesData = window.salesData;
+                }
+                // Re-render chart/table if they exist
+                if (window.updateView) {
+                    window.updateView();
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userIdDisplay = document.getElementById('userIdDisplay');
+            // Check if userId is already available (from onAuthStateChanged)
+            if (userIdDisplay && window.userId) {
+                userIdDisplay.textContent = window.userId;
+            }
+
+            // --- Sales Data (DEMO) ---
+            // Data remains in LTR format for code simplicity, but names are translated/updated.
+            let salesData = [
+                { id: 'g1', name: 'קבוצת מוצרים A', forecast: 120000, actual: 125000, drillable: true },
+                { id: 'g2', name: 'קבוצת מוצרים B', forecast: 95000, actual: 100000, drillable: true },
+                { id: 'g3', name: 'קבוצת מוצרים C', forecast: 80000, actual: 75000, drillable: true },
+                { id: 'g4', name: 'קבוצת מוצרים D', forecast: 60000, actual: 68000, drillable: true },
+                { id: 'g5', name: 'משפחת ערך 1', forecast: 45000, actual: 40000, drillable: true },
+                { id: 'g6', name: 'משפחת ערך 2', forecast: 30000, actual: 33000, drillable: true },
+                { id: 'g7', name: 'חומר פעיל X', forecast: 25000, actual: 30000, drillable: false },
+                { id: 'g8', name: 'חומר פעיל Y', forecast: 20000, actual: 18000, drillable: false },
+                { id: 'g9', name: 'פריט 1234', forecast: 15000, actual: 19000, drillable: false },
+                { id: 'g10', name: 'פריט 5678', forecast: 10000, actual: 8000, drillable: false },
+                // The 'remainder' item
+                { id: 'g11', name: 'שארית', forecast: 100000, actual: 95000, drillable: false },
+            ];
+
+            let currentSalesData = salesData; // Pointer to the data currently displayed
+            let chartInstance = null;
+            let currentDrilldownLevel = 'productGroup'; // Used for table drilldown
+            // Note: window.currentView is already initialized in the head script
+
+            // --- Utility Functions ---
+            const formatCurrency = (value) => {
+                // Use a generic currency format for demo purposes
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
+            };
+
+            const calculateDeviation = (item) => {
+                const deviation = item.actual - item.forecast;
+                const percent = item.forecast > 0 ? (deviation / item.forecast) * 100 : 0;
+                return { deviation, percent };
+            };
+
+            const sortData = (data, sortBy) => {
+                const sorted = [...data];
+                // Sort array in memory instead of using Firestore's orderBy to avoid needing indexes.
+                sorted.sort((a, b) => {
+                    const devA = calculateDeviation(a);
+                    const devB = calculateDeviation(b);
+
+                    switch (sortBy) {
+                        case 'positiveDeviation':
+                            return devB.deviation - devA.deviation; // Descending by positive dev
+                        case 'negativeDeviation':
+                            return devA.deviation - devB.deviation; // Ascending by negative dev
+                        case 'absoluteDeviation':
+                            return Math.abs(devB.deviation) - Math.abs(devA.deviation); // Descending by absolute dev
+                        case 'revenue':
+                        default:
+                            return b.actual - a.actual; // Descending by actual sales
+                    }
+                });
+                return sorted;
+            };
+
+            // --- Chart Handling ---
+            const renderChart = (data) => {
+                if (chartInstance) {
+                    chartInstance.destroy();
+                }
+
+                // Safe translation access
+                const t = window.getTranslation(window.currentLang || 'en') || window.translations.en;
+                
+                const labels = data.map(item => item.name);
+                const forecastValues = data.map(item => item.forecast);
+                const actualValues = data.map(item => item.actual);
+                const deviations = data.map(item => calculateDeviation(item).deviation);
+
+                // Colors: Blue for Forecast, Green/Red for Actual (based on deviation)
+                const adamaGreen = 'rgba(103, 170, 49, 0.9)';
+                const red = 'rgba(239, 68, 68, 0.9)';
+                const adamaBlue = 'rgba(0, 51, 102, 0.7)';
+
+                const actualColors = deviations.map(dev => dev >= 0 ? adamaGreen : red);
+                const borderColors = deviations.map(dev => dev >= 0 ? adamaGreen.replace('0.9', '1') : red.replace('0.9', '1'));
+
+                const ctx = document.getElementById('salesChart').getContext('2d');
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: t.forecast.chartLabels.forecast,
+                                data: forecastValues,
+                                backgroundColor: adamaBlue, 
+                                borderColor: adamaBlue.replace('0.7', '1'),
+                                borderWidth: 1,
+                                order: 2
+                            },
+                            {
+                                label: t.forecast.chartLabels.actual,
+                                data: actualValues,
+                                backgroundColor: actualColors,
+                                borderColor: borderColors,
+                                borderWidth: 1,
+                                order: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y', // Horizontal bars
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    font: { size: 12 }
+                                }
+                            },
+                            tooltip: {
+                                rtl: true, // Enable RTL for tooltips
+                                textDirection: 'rtl',
+                                callbacks: {
+                                    title: (context) => context[0].label,
+                                    label: (context) => {
+                                        let label = context.dataset.label || '';
+                                        if (label) { label += ': '; }
+                                        label += formatCurrency(context.parsed.x);
+                                        return label;
+                                    },
+                                    afterBody: (context) => {
+                                        const actualLabel = t.forecast.chartLabels.actual;
+                                        if (context[0].dataset.label === actualLabel) {
+                                            const item = data.find(i => i.name === context[0].label);
+                                            if (item) {
+                                                const { deviation, percent } = calculateDeviation(item);
+                                                const sign = deviation >= 0 ? '+' : '';
+                                                return `${t.forecast.tableHeaders.deviation.replace(' ($)', '')}: ${sign}${formatCurrency(deviation)} (${sign}${percent.toFixed(1)}%)`;
+                                            }
+                                        }
+                                        return null;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: (value) => formatCurrency(value).replace('$', '').replace('.00', '') // Basic formatting
+                                }
+                            }
+                        },
+                        // Click handler for Drilldown (only from chart view)
+                        onClick: (event, elements) => {
+                            if (elements.length > 0) {
+                                const index = elements[0].index;
+                                const clickedItem = data[index];
+                                if (clickedItem.drillable) {
+                                    // In a real app, this would fetch the next level of data
+                                    console.log(`Drilling down into: ${clickedItem.name}`);
+                                    alertBox(`Drilldown: לחצת על ${clickedItem.name}. יש לטעון נתונים חדשים לפי קבוצה זו.`, 'מידע');
+                                } else {
+                                    alertBox(`${t.alerts.note}: ${clickedItem.name}.`, t.alerts.note);
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            // --- Table Handling ---
+            const renderTable = (data) => {
+                const tableBody = document.getElementById('salesTableBody');
+                const thead = tableBody.closest('table').querySelector('thead');
+                const t = window.getTranslation(window.currentLang || 'en') || window.translations.en;
+                const dir = window.currentLang === 'he' ? 'rtl' : 'ltr';
+                
+                // Update table headers
+                if (thead) {
+                    thead.innerHTML = `
+                        <tr>
+                            <th class="px-3 py-2 ${dir === 'rtl' ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase tracking-wider">${t.forecast.tableHeaders.description}</th>
+                            <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${t.forecast.tableHeaders.forecast}</th>
+                            <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${t.forecast.tableHeaders.actual}</th>
+                            <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${t.forecast.tableHeaders.deviation}</th>
+                            <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${t.forecast.tableHeaders.deviationPercent}</th>
+                        </tr>
+                    `;
+                }
+                
+                tableBody.innerHTML = '';
+                
+                data.forEach(item => {
+                    const { deviation, percent } = calculateDeviation(item);
+                    const sign = deviation >= 0 ? '+' : '';
+                    const devClass = deviation >= 0 ? 'text-adama-green font-bold' : 'text-red-500 font-bold';
+                    
+                    const row = document.createElement('tr');
+                    row.className = item.id === 'g11' ? 'bg-gray-100 font-semibold' : '';
+                    row.setAttribute('dir', dir);
+                    row.innerHTML = `
+                        <td class="px-3 py-2 whitespace-nowrap text-gray-800 ${dir === 'rtl' ? 'text-right' : 'text-left'}">${item.name}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-gray-700">${formatCurrency(item.forecast)}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-gray-700">${formatCurrency(item.actual)}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center ${devClass}">${sign}${formatCurrency(deviation)}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center ${devClass}">${sign}${percent.toFixed(1)}%</td>
+                    `;
+                    
+                    if (item.drillable) {
+                        row.classList.add('cursor-pointer', 'hover:bg-blue-50');
+                        row.onclick = () => {
+                            // In a real app, this would fetch the next level of data
+                            console.log(`Drilling down into: ${item.name}`);
+                            alertBox(`Drilldown: ${t.alerts.info} - ${item.name}.`, t.alerts.info);
+                        };
+                    }
+                    
+                    tableBody.appendChild(row);
+                });
+            };
+
+            // --- View & Sort Control ---
+            const toggleViewBtn = document.getElementById('toggleViewBtn');
+            const chartView = document.getElementById('chartView');
+            const tableView = document.getElementById('tableView');
+            const sortDropdown = document.getElementById('sortDropdown');
+            const drilldownDropdown = document.getElementById('drilldownDropdown');
+
+            const updateView = () => {
+                const sortedData = sortData(currentSalesData, sortDropdown.value);
+                // Safe translation access
+                const t = window.getTranslation(window.currentLang || 'en');
+                if (!t) return;
+                
+                if (window.currentView === 'chart') {
+                    chartView.classList.remove('hidden');
+                    tableView.classList.add('hidden');
+                    toggleViewBtn.textContent = t.forecast.showTable;
+                    renderChart(sortedData);
+                } else {
+                    chartView.classList.add('hidden');
+                    tableView.classList.remove('hidden');
+                    toggleViewBtn.textContent = t.forecast.showChart;
+                    renderTable(sortedData);
+                }
+            };
+
+            toggleViewBtn.onclick = () => {
+                window.currentView = window.currentView === 'chart' ? 'table' : 'chart';
+                updateView();
+            };
+
+            sortDropdown.onchange = () => {
+                updateView(); // Renders chart or table with new sort
+            };
+
+            drilldownDropdown.onchange = (e) => {
+                currentDrilldownLevel = e.target.value;
+                const t = window.getTranslation(window.currentLang || 'en') || window.translations.en;
+                alertBox(`${t.alerts.info}: ${e.target.options[e.target.selectedIndex].text}.`, t.alerts.info);
+                // In a real application, you would load new data based on currentDrilldownLevel here
+                updateView();
+            };
+
+            // Make updateView globally accessible for language switching
+            window.updateView = updateView;
+            window.currentSalesData = currentSalesData;
+            
+            // Set initial language to English
+            window.switchLanguage('en');
+            // Initial render
+            updateView();
+            
+
+            // --- Custom Alert Box (Replacing alert()) ---
+            const alertBox = (message, title = 'Notification') => {
+                let modal = document.getElementById('customAlertModal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'customAlertModal';
+                    modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden';
+                    // Added dir="rtl" to the modal content
+                    const t = window.getTranslation(window.currentLang || 'en') || window.translations.en;
+                    const dir = window.currentLang === 'he' ? 'rtl' : 'ltr';
+                    modal.innerHTML = `
+                        <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full text-center" dir="${dir}">
+                            <h3 class="text-xl font-bold text-adama-blue mb-3" id="alertTitle"></h3>
+                            <p class="text-gray-700 mb-5" id="alertMessage"></p>
+                            <button id="alertCloseBtn" class="bg-adama-green hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 w-full">
+                                ${t.alerts.close}
+                            </button>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                    document.getElementById('alertCloseBtn').onclick = () => modal.classList.add('hidden');
+                }
+                
+                document.getElementById('alertTitle').textContent = title;
+                document.getElementById('alertMessage').textContent = message;
+                modal.classList.remove('hidden');
+            };
+            window.alertBox = alertBox; // Make it globally accessible for other scripts
+        });
+    </script>
+</body>
+</html>

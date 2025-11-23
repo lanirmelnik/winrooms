@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-lang-key="appTitle">WINROOMS Sales Management DEMO</title>
+    <!-- Loading Tailwind CSS --><script src="https://cdn.tailwindcss.com/"></script>
+    <!-- Loading Chart.js for graphs --><script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <!-- Loading Firebase SDK (for authentication) -->
+    <script type="module">
+        // Import Firebase functions from CDN
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Define global variables for the app to access
+        window.app = null;
+        window.db = null;
+        window.auth = null;
+        window.userId = null;
+        
+        const initFirebase = async () => {
+            try {
+                // Global configuration variables
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                
+                if (Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase configuration is missing.");
+                    return;
+                }
+
+                // Initialize services
+                window.app = initializeApp(firebaseConfig);
+                window.db = getFirestore(window.app);
+                window.auth = getAuth(window.app);
+                
+                // Sign in using the custom token or anonymously
+                await new Promise(resolve => {
+                    onAuthStateChanged(window.auth, async (user) => {
+                        if (!user) {
+                            if (initialAuthToken) {
+                                try {
+                                    await signInWithCustomToken(window.auth, initialAuthToken);
+                                } catch (error) {
+                                    console.warn("Custom token sign-in failed. Falling back to anonymous sign-in.", error);
+                                    await signInAnonymously(window.auth);
+                                }
+                            } else {
+                                await signInAnonymously(window.auth);
+                            }
+                        }
+                        window.userId = window.auth.currentUser?.uid || crypto.randomUUID();
+                        console.log("Firebase Auth Ready. User ID:", window.userId);
+                        resolve();
+                    });
+                });
+
+            } catch (error) {
+                console.error("Failed to initialize Firebase:", error);
+            }
+        };
+
+        // Initialize Firebase when the window loads
+        window.initFirebase = initFirebase;
+    </script>
+    <style>
+        /* Custom styles for the dynamic sidebar and aesthetics */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+
+        /* ADAMA Branding Colors */
+        .adama-blue { background-color: #1a4d95; }
+        .adama-blue-text { color: #1a4d95; }
+        .adama-green-text { color: #5aa667; }
+        .adama-green-bg { background-color: #5aa667; }
+        .final-icon-color { color: #059669; }
+
+        /* Sidebar styles - Reverted to Flexible Expansion */
+        .sidebar-container {
+            width: 5rem; /* Default collapsed width */
+            transition: width 0.3s ease-in-out;
+            flex-shrink: 0; 
+            z-index: 50;
+            overflow-x: hidden; /* Hide horizontal overflow */
+            overflow-y: auto;
+            position: sticky; 
+            top: 0;
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+        
+        /* Expanded State: 30% of Viewport Width */
+        .sidebar-container:hover {
+            width: 30vw;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        }
+        
+        /* Navigation Items */
+        .nav-item {
+            display: flex;
+            align-items: center; /* Vertically center items */
+            width: 100%;
+            padding: 0.75rem; 
+            color: #374151;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+        
+        .nav-item:hover {
+            background-color: #f3f4f6;
+        }
+        
+        /* Icon Container - Ensures icon stays put while sidebar expands */
+        .icon-wrapper {
+            width: 3.5rem; /* Fixed width for icon area */
+            height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0; /* Never shrink the icon */
+        }
+
+        /* Main content area - Fluid width */
+        .content-area {
+            flex-grow: 1;
+            min-width: 0; /* Allows content to shrink */
+            width: 100%;
+            transition: width 0.3s ease-in-out;
+        }
+
+        /* Sidebar Text - Hidden when collapsed, fades in on expand */
+        .sidebar-text {
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            pointer-events: none;
+            visibility: hidden;
+            margin-left: 1rem;
+        }
+        
+        .sidebar-container:hover .sidebar-text {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition-delay: 0.1s; /* Small delay for smoothness */
+        }
+        
+        /* Canvas style within navigation */
+        .icon-wrapper canvas {
+            display: block;
+        }
+
+        /* Custom chat bubble style */
+        .chat-response-bubble {
+            background-color: #e0f7fa; 
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Loader style */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a4d95;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+<!-- Language Translation Data and AI Setup (EN is default) --><script>
+    const apiKey = "AIzaSyDpNbU3YMIf2ZJA4NOuuA8OTxkRIRqXako"; // Hardcoded API Key
+    const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=" + apiKey;
+    
+    // System instruction for the AI
+    const SYSTEM_PROMPT = "Act as a helpful, professional, and data-driven sales analyst for a major agricultural chemical company. Your responses must be concise, accurate, and actionable. Base your answers on real-time market data and financial reports found via Google Search. If the user asks about general market or competitor analysis (e.g., 'sales analysis in Poland'), use the grounding tool for real data. <b>CRITICAL DEMO INSTRUCTION</b>: If the user asks about a specific client (לקוח) or product (מוצר), you MUST invent a realistic sample case or scenario for demonstration purposes. When formatting text, you MUST use HTML tags (e.g., <br> for new lines, <b> for bold). DO NOT use Markdown formatting (like **, ##, or tables using |). Present data clearly in structured text or lists within the chat bubble. In responses based on invented data, conclude by encouraging an actionable step in Salesforce, such as: 'As an immediate next step, consider creating a Task for the Key Account Manager, scheduling a follow-up meeting, or messaging the Regional Director for approval on a new plan.' If you use real data from Google Search, omit this concluding paragraph. Answer in the language of the user's query.";
+
+    const translations = {
+        'en': {
+            // Main Titles and Navigation
+            'appTitle': 'WINROOMS Sales Management DEMO', 
+            'langToggle': 'Polski (Polish)',
+            'menuTitle': 'Navigation', 
+            'menuLang': 'Change Language',
+            'menu1on1': '1:1 Meeting',
+            'menuGeneral': 'General Sales Meeting',
+            'menuAssistant': 'Sales Assistant',
+            'assistantPromptPlaceholder': 'Type your data-driven question...',
+            'assistantPromptInitial': 'Here is your personal Sales Assistant. Ask me any question related to agricultural market data, financial performance, or competitor analysis.',
+            'assistantButton': 'Query',
+            'assistantLoading': 'Analyzing data, please wait...',
+            'assistantError': 'Error: Could not retrieve data from the AI. Check console for details.', 
+            'assistantSource': 'Sources:',
+            'chartTitle': 'Sales Performance Metrics (Monthly)',
+            'kpiTitle': 'Monthly Key Indicators',
+            'secKpiTitle': 'Operational & Account Health',
+
+            // Top KPIs
+            'kpiMonthlySales': 'Monthly Sales YTD (Forecast)',
+            'kpiPlanAchievement': 'Monthly Plan Achievement (%)',
+            'kpiConsensus': 'Consensus Achievement YTD (%)',
+            'kpiYTDvsLY': 'Sales YTD vs LY (%)',
+            'kpiKASales': 'Key Account Sales (% of Total)',
+
+            // Secondary KPIs
+            'kpiNewCustomers': 'New Customers (30 days)',
+            'kpiNewCases': 'New Cases/Complaints',
+            'kpiAvgClosure': 'Avg. Case Closure Time (days)',
+            'kpiKAMissedPlan': 'Key Accts Missed Last Month (This Month Plan Ach.)',
+            
+            // Action Items
+            'actionItem1': 'Unapproved Forecast Changes:',
+            'actionItem2': 'Open Account Plan-tasks:',
+            'actionItem3': 'KA Deviation: special attention is needed for Customer X (RFC deviation > 15%).',
+
+            // Chart Labels
+            'chartLegendSales': 'Sales',
+            'chartLegendRFC': 'RFC',
+            'chartLegendPlan': 'Work Plan',
+            'chartLegendConsensus': 'Consensus',
+            'chartLegendLY': 'Last Year',
+        },
+        'pl': {
+            // Main Titles and Navigation
+            'appTitle': 'WINROOMS Zarządzanie Sprzedażą DEMO', 
+            'langToggle': 'English (Angielski)',
+            'menuTitle': 'Nawigacja',
+            'menuLang': 'Zmień Język',
+            'menu1on1': 'Spotkanie 1:1',
+            'menuGeneral': 'Ogólne Spotkanie Sprzedażowe',
+            'menuAssistant': 'Asystent Sprzedaży',
+            'assistantPromptPlaceholder': 'Wpisz pytanie oparte na danych...',
+            'assistantPromptInitial': 'Oto Twój osobisty Asystent Sprzedaży. Zapytaj mnie o dane dotyczące rynku rolnego, wyników finansowych lub analizy konkurencji.',
+            'assistantButton': 'Zapytanie',
+            'assistantLoading': 'Analizowanie danych, proszę czekać...', 
+            'assistantError': 'Błąd: Nie udało się pobrać danych od AI. Sprawdź konsolę, aby uzyskać szczegóły.', 
+            'assistantSource': 'Źródła:',
+            'chartTitle': 'Wskaźniki Wyników Sprzedaży (Miesięczne)',
+            'kpiTitle': 'Kluczowe Wskaźniki Miesięczne',
+            'secKpiTitle': 'Stan Operacyjny i Konta',
+
+            // Top KPIs
+            'kpiMonthlySales': 'Sprzedaż Miesięczna YTD (Prognoza)',
+            'kpiPlanAchievement': 'Realizacja Planu Miesięcznego (%)',
+            'kpiConsensus': 'Realizacja Konsensusu YTD (%)',
+            'kpiYTDvsLY': 'Sprzedaż YTD vs Zeszły Rok (%)',
+            'kpiKASales': 'Sprzedaż Klientów Kluczowych (% Całości)',
+
+            // Secondary KPIs
+            'kpiNewCustomers': 'Nowi Klienci (30 dni)',
+            'kpiNewCases': 'Nowe Sprawy/Reklamacje',
+            'kpiAvgClosure': 'Średni Czas Zamknięcia Sprawy (dni)',
+            'kpiKAMissedPlan': 'Klienci Kluczowi, Którzy Opuścili Ostatni Miesiąc (Realizacja Planu w Tym Miesiącu)',
+            
+            // Action Items
+            'actionItem1': 'Niezatwierdzone Zmiany Prognoz:',
+            'actionItem2': 'Otwarte zadania w Planach Kont:',
+            'actionItem3': 'Odchylenie KA: wymagana jest szczególna uwaga dla Klienta X (odchylenie RFC > 15%).',
+
+            // Chart Labels
+            'chartLegendSales': 'Sprzedaż',
+            'chartLegendRFC': 'RFC',
+            'chartLegendPlan': 'Plan Pracy',
+            'chartLegendConsensus': 'Konsensus',
+            'chartLegendLY': 'Zeszły Rok',
+        }
+    };
+
+    let currentLang = 'en'; // Default to English
+    const finalIconColor = '#059669'; 
+
+    // Function to translate elements based on data-lang-key
+    const translate = (lang) => {
+        document.querySelectorAll('[data-lang-key]').forEach(element => {
+            const key = element.getAttribute('data-lang-key');
+            if (translations[lang] && translations[lang][key] && key !== 'langToggle' && element.tagName.toLowerCase() !== 'input') {
+                element.textContent = translations[lang][key];
+            } else if (key === 'assistantPromptPlaceholder' && element.tagName.toLowerCase() === 'input') {
+                 element.placeholder = translations[lang][key];
+            }
+        });
+        
+        // Handle langToggle text separately
+        const langToggleElement = document.querySelector('[data-lang-key="langToggle"]');
+        if (langToggleElement) {
+            // Toggle between EN and PL
+            const nextLang = lang === 'en' ? 'pl' : 'en'; 
+            langToggleElement.textContent = translations[nextLang]['langToggle'];
+        }
+        
+        // Update the document title manually
+        document.title = translations[lang]['appTitle']; 
+        
+        // Update the initial assistant response text
+        const responseArea = document.getElementById('assistantResponseArea');
+        if (responseArea && responseArea.children.length <= 1) { 
+            responseArea.innerHTML = `<div class="chat-response-bubble self-start text-gray-700">${translations[lang]['assistantPromptInitial']}</div>`;
+        }
+        
+        // Update Chart Labels
+        updateChartLabels(lang);
+    };
+
+    const toggleLanguage = () => {
+        currentLang = currentLang === 'en' ? 'pl' : 'en'; 
+        translate(currentLang);
+    };
+
+    // UPDATED Mock Sales Data - More variance and crossing lines
+    const mockSalesData = [
+        // Mixed performance: LY higher in Jan, Sales spikes in Mar/Jun
+        { month: 'Jan', sales: 1450, rfc: 1500, plan: 1550, consensus: 1520, ly: 1600 }, // LY higher
+        { month: 'Feb', sales: 1850, rfc: 1800, plan: 1750, consensus: 1780, ly: 1400 }, // Sales higher (big gap)
+        { month: 'Mar', sales: 2300, rfc: 2200, plan: 2100, consensus: 2150, ly: 2250 }, // Close match
+        { month: 'Apr', sales: 1800, rfc: 1950, plan: 2000, consensus: 1980, ly: 1900 }, // Sales dip below LY
+        { month: 'May', sales: 2600, rfc: 2500, plan: 2400, consensus: 2450, ly: 2100 }, // Big sales spike
+        { month: 'Jun', sales: 2950, rfc: 2900, plan: 3000, consensus: 2950, ly: 2800 }, 
+        { month: 'Jul', sales: 2100, rfc: 2200, plan: 2300, consensus: 2250, ly: 2400 }, // LY significantly higher (summer dip)
+        { month: 'Aug', sales: 2750, rfc: 2700, plan: 2600, consensus: 2650, ly: 2500 },
+        { month: 'Sep', sales: 2850, rfc: 2950, plan: 2900, consensus: 2920, ly: 3100 }, // LY very high end of season
+    ];
+    
+    // Mock KPI Data
+    const mockKpiData = {
+        monthlySales: '€2.9M (€3.1M)',
+        planAchievement: '98.3%',
+        consensusAchievementYTD: '96.2%',
+        ytdVsLy: '+15.2%',
+        kaSalesPercent: '35%',
+        newCustomers: '12',
+        newCases: '45',
+        avgClosureTime: '6.5',
+        kaMissedPlan: '3 (78%)' 
+    };
+
+    let salesChart = null;
+
+    // --- Icon Drawing Functions ---
+    function drawTextIcon(canvasId, text, fontStyle, color) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        canvas.width = 100; 
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const centerX = size / 2;
+        const centerY = size / 2;
+
+        ctx.clearRect(0, 0, size, size);
+        
+        ctx.font = fontStyle; 
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        ctx.fillText(text, centerX, centerY);
+    }
+
+    function drawPresentationIcon(canvasId, color) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const padding = size * 0.1;
+
+        ctx.clearRect(0, 0, size, size);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5; 
+        ctx.lineCap = 'round';
+
+        const boardX = padding;
+        const boardY = padding;
+        const boardW = size - 2 * padding;
+        const boardH = size * 0.4;
+        ctx.strokeRect(boardX, boardY, boardW, boardH);
+
+        ctx.beginPath();
+        ctx.lineWidth = 4; 
+        ctx.moveTo(boardX + boardW * 0.15, boardY + boardH * 0.7);
+        ctx.lineTo(boardX + boardW * 0.45, boardY + boardH * 0.3);
+        ctx.lineTo(boardX + boardW * 0.75, boardY + boardH * 0.6);
+        ctx.stroke();
+        ctx.lineWidth = 5;
+
+        const personX = size / 2;
+        const headRadius = size * 0.1;
+        const headY = size * 0.6;
+        
+        ctx.beginPath();
+        ctx.arc(personX, headY, headRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const bodyY = size * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(personX - size * 0.15, bodyY);
+        ctx.lineTo(personX + size * 0.15, bodyY);
+        ctx.lineTo(personX + size * 0.1, size * 0.95);
+        ctx.lineTo(personX - size * 0.1, size * 0.95);
+        ctx.closePath();
+        ctx.stroke();
+    }
+    
+    function drawAIRobotIcon(canvasId, color) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const center = size / 2;
+        
+        ctx.clearRect(0, 0, size, size);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5; 
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const headW = size * 0.45;
+        const headH = size * 0.4;
+        const headY = size * 0.25;
+        const radius = 8;
+        
+        ctx.beginPath();
+        ctx.moveTo(center - headW/2 + radius, headY);
+        ctx.lineTo(center + headW/2 - radius, headY);
+        ctx.arcTo(center + headW/2, headY, center + headW/2, headY + radius, radius);
+        ctx.lineTo(center + headW/2, headY + headH - radius);
+        ctx.arcTo(center + headW/2, headY + headH, center + headW/2 - radius, headY + headH, radius);
+        ctx.lineTo(center - headW/2 + radius, headY + headH);
+        ctx.arcTo(center - headW/2, headY + headH, center - headW/2, headY + headH - radius, radius);
+        ctx.lineTo(center - headW/2, headY + radius);
+        ctx.arcTo(center - headW/2, headY, center - headW/2 + radius, headY, radius);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(center - headW/3, headY);
+        ctx.lineTo(center - headW/3 - size * 0.08, headY - size * 0.1);
+        ctx.moveTo(center + headW/3, headY);
+        ctx.lineTo(center + headW/3 + size * 0.08, headY - size * 0.1);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(center - headW/4, headY + headH/3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(center + headW/4, headY + headH/3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        const bodyY = headY + headH;
+        ctx.beginPath();
+        ctx.moveTo(center - headW/2 - size*0.05, bodyY);
+        ctx.lineTo(center + headW/2 + size*0.05, bodyY);
+        ctx.lineTo(center + headW/3, size * 0.85);
+        ctx.lineTo(center - headW/3, size * 0.85);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(center - headW/4, headY + headH * 0.75);
+        ctx.lineTo(center + headW/4, headY + headH * 0.75);
+        ctx.stroke();
+    }
+
+    // Function to create the chart using Chart.js
+    const createSalesChart = () => {
+        const ctx = document.getElementById('salesChart')?.getContext('2d');
+        if (!ctx) {
+            console.error("Canvas element 'salesChart' not found or context unavailable.");
+            return;
+        }
+
+        const labels = mockSalesData.map(d => d.month);
+        const dataConfig = (key, labelKey, color, type = 'line', borderColor = null) => ({
+            label: translations[currentLang][labelKey],
+            data: mockSalesData.map(d => d[key]),
+            backgroundColor: type === 'bar' ? color + '80' : color + '00',
+            borderColor: borderColor || color,
+            borderWidth: 2,
+            type: type,
+            fill: type === 'bar' ? true : false,
+            tension: 0.3,
+            yAxisID: 'y'
+        });
+
+        salesChart = new Chart(ctx, {
+            data: {
+                labels: labels,
+                datasets: [
+                    dataConfig('ly', 'chartLegendLY', '#9CA3AF'),
+                    dataConfig('plan', 'chartLegendPlan', '#F59E0B', 'line', '#F59E0B'),
+                    dataConfig('consensus', 'chartLegendConsensus', '#EF4444', 'line', '#EF4444'),
+                    dataConfig('rfc', 'chartLegendRFC', '#10B981', 'line', '#10B981'),
+                    dataConfig('sales', 'chartLegendSales', '#1A4D95', 'bar', '#1A4D95')
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: translations[currentLang]['chartTitle'],
+                        font: { size: 16, weight: 'bold' }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Sales Value (k€)' },
+                        ticks: {
+                            callback: function(value) { return '€' + value; }
+                        }
+                    }
+                }
+            }
+        });
+    };
+
+    const updateChartLabels = (lang) => {
+        if (salesChart) {
+            const datasets = salesChart.data.datasets;
+            datasets[0].label = translations[lang]['chartLegendLY'];
+            datasets[1].label = translations[lang]['chartLegendPlan'];
+            datasets[2].label = translations[lang]['chartLegendConsensus'];
+            datasets[3].label = translations[lang]['chartLegendRFC'];
+            datasets[4].label = translations[lang]['chartLegendSales'];
+            salesChart.options.plugins.title.text = translations[lang]['chartTitle'];
+            salesChart.update();
+        }
+    };
+    
+    const queryAssistant = async () => {
+        const inputElement = document.getElementById('assistantInput');
+        const responseArea = document.getElementById('assistantResponseArea');
+        const query = inputElement.value.trim();
+        const lang = currentLang;
+
+        if (query === '') return; 
+
+        const isHebrew = /[\u0590-\u05FF]/.test(query);
+        const userBubbleClass = isHebrew ? 'bg-gray-200 text-gray-800 text-right p-2 rounded-lg my-1 text-sm self-end' : 'bg-gray-200 text-gray-800 text-left p-2 rounded-lg my-1 text-sm self-end';
+        const userBubble = `<div class="${userBubbleClass}">${query}</div>`;
+        responseArea.innerHTML += userBubble;
+
+        const loadingMessage = translations[lang]['assistantLoading'];
+        const loadingBubble = document.createElement('div');
+        const loadingLayoutClass = isHebrew ? 'space-x-2 space-x-reverse' : 'space-x-2';
+        loadingBubble.className = `chat-response-bubble self-start text-gray-700 my-1 text-sm flex items-center ${loadingLayoutClass}`;
+        loadingBubble.id = 'loading-bubble';
+        loadingBubble.innerHTML = `<div class="loader mr-2"></div><span>${loadingMessage}</span>`;
+        responseArea.appendChild(loadingBubble);
+        
+        responseArea.scrollTop = responseArea.scrollHeight;
+        inputElement.value = ''; 
+        inputElement.disabled = true;
+
+        try {
+            const payload = {
+                contents: [{ parts: [{ text: query }] }],
+                tools: [{ "google_search": {} }], 
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_PROMPT }]
+                },
+            };
+
+            const maxRetries = 5;
+            let delay = 1000;
+            let result = null;
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(GEMINI_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429 && i < maxRetries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`API returned status ${response.status}`);
+                    }
+
+                    result = await response.json();
+                    break; 
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error; 
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+
+            if (!result) throw new Error("API call failed after retries.");
+
+            const candidate = result.candidates?.[0];
+            let responseText = translations[lang]['assistantError']; 
+            let sources = [];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                responseText = candidate.content.parts[0].text;
+                
+                const groundingMetadata = candidate.groundingMetadata;
+                if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                    sources = groundingMetadata.groundingAttributions
+                        .map(attribution => ({
+                            uri: attribution.web?.uri,
+                            title: attribution.web?.title,
+                        }))
+                        .filter(source => source.uri && source.title)
+                        .reduce((acc, current) => {
+                            const x = acc.find(item => item.uri === current.uri);
+                            if (!x) {
+                                return acc.concat([current]);
+                            }
+                            return acc;
+                        }, []);
+                }
+            }
+
+            loadingBubble.remove();
+            
+            let sourceHtml = '';
+            if (sources.length > 0) {
+                sourceHtml = `
+                    <div class="mt-2 pt-2 border-t border-blue-200 text-xs text-gray-500">
+                        <span class="font-semibold">${translations[lang]['assistantSource']}</span>
+                        <ul class="list-disc ml-4 mt-1 space-y-0.5">
+                            ${sources.map(s => `<li><a href="${s.uri}" target="_blank" class="hover:underline text-blue-700">${s.title}</a></li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            const contentDirectionClass = isHebrew ? 'text-right' : 'text-left';
+
+            const assistantBubble = `
+                <div class="chat-response-bubble self-start text-gray-700 my-1 text-sm ${contentDirectionClass}">
+                    ${responseText}
+                    ${sourceHtml}
+                </div>
+            `;
+            responseArea.innerHTML += assistantBubble;
+
+
+        } catch (error) {
+            console.error("AI Assistant Error:", error);
+            
+            const errorMessage = translations[lang]['assistantError'];
+            const errorBubble = `<div class="chat-response-bubble self-start text-red-700 bg-red-100 my-1 text-sm">${errorMessage}</div>`;
+            
+            const existingLoader = document.getElementById('loading-bubble');
+            if(existingLoader) existingLoader.remove();
+            
+            responseArea.innerHTML += errorBubble;
+        } finally {
+            responseArea.scrollTop = responseArea.scrollHeight;
+            inputElement.disabled = false;
+        }
+    };
+
+    const initializeDashboard = () => {
+        const setKpi = (selector, value) => {
+            const el = document.querySelector(selector);
+            if (el) el.textContent = value;
+        };
+
+        setKpi('[data-kpi="monthlySales"]', mockKpiData.monthlySales);
+        setKpi('[data-kpi="planAchievement"]', mockKpiData.planAchievement);
+        setKpi('[data-kpi="consensusAchievementYTD"]', mockKpiData.consensusAchievementYTD);
+        setKpi('[data-kpi="ytdVsLy"]', mockKpiData.ytdVsLy);
+        setKpi('[data-kpi="kaSalesPercent"]', mockKpiData.kaSalesPercent);
+        
+        setKpi('[data-kpi="newCustomers"]', mockKpiData.newCustomers);
+        setKpi('[data-kpi="newCases"]', mockKpiData.newCases);
+        setKpi('[data-kpi="avgClosureTime"]', mockKpiData.avgClosureTime);
+        setKpi('[data-kpi="kaMissedPlan"]', mockKpiData.kaMissedPlan);
+
+        // --- Draw Icons ---
+        drawTextIcon('canvas-lang-chars', 'A/Z', '50px bold Inter', finalIconColor); 
+        drawTextIcon('canvas-meet-text-11', '1:1', '45px bold Inter', finalIconColor);
+        drawPresentationIcon('canvas-meet-presentation', finalIconColor);
+        drawAIRobotIcon('canvas-ai-robot', finalIconColor); 
+
+        createSalesChart();
+
+        const assistantButton = document.getElementById('assistantQueryButton');
+        const assistantInput = document.getElementById('assistantInput');
+        if (assistantButton) {
+            assistantButton.addEventListener('click', queryAssistant);
+        }
+        if (assistantInput) {
+            assistantInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault(); 
+                    queryAssistant();
+                }
+            });
+        }
+        
+        translate('en');
+    };
+
+    window.onload = async function() {
+        if (window.initFirebase) {
+             await window.initFirebase();
+        }
+        initializeDashboard();
+    };
+</script>
+
+<!-- Main Dashboard Container --><div class="dashboard-container flex min-h-screen">
+    
+    <!-- Dynamic Sidebar --><div class="sidebar-container flex flex-col border-r border-gray-200 p-4">
+        
+        <!-- Menu Title (Added margin-bottom to push icons down) --><h3 class="text-xs font-bold text-gray-500 uppercase mb-6 pl-4 sidebar-text" data-lang-key="menuTitle">Navigation</h3>
+
+        <!-- Navigation Links (Added pt-2 for extra spacing) --><nav class="space-y-4 mb-4 pt-2">
+            
+            <!-- Link 1: Language Toggle (Translation) --><a href="#" onclick="event.preventDefault(); toggleLanguage();" class="nav-item rounded-lg group">
+                <div class="icon-wrapper">
+                    <div class="w-10 h-10 flex items-center justify-center">
+                        <canvas id="canvas-lang-chars" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+                <span class="font-medium sidebar-text" data-lang-key="menuLang">Change Language</span>
+            </a>
+            
+            <!-- Link 2: 1:1 Meeting --><a href="#" class="nav-item rounded-lg group">
+                <div class="icon-wrapper">
+                    <div class="w-10 h-10 flex items-center justify-center">
+                        <canvas id="canvas-meet-text-11" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+                <span class="font-medium sidebar-text" data-lang-key="menu1on1">1:1 Meeting</span>
+            </a>
+            
+            <!-- Link 3: General Sales Meeting --><a href="#" class="nav-item rounded-lg group">
+                <div class="icon-wrapper">
+                    <div class="w-10 h-10 flex items-center justify-center">
+                        <canvas id="canvas-meet-presentation" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+                <span class="font-medium sidebar-text" data-lang-key="menuGeneral">General Sales Meeting</span>
+            </a>
+            
+            <!-- Link 4: Sales Assistant --><a href="#" class="nav-item rounded-lg group">
+                <div class="icon-wrapper">
+                    <div class="w-10 h-10 flex items-center justify-center">
+                        <canvas id="canvas-ai-robot" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+                <span class="font-medium sidebar-text" data-lang-key="menuAssistant">Sales Assistant</span>
+            </a>
+        </nav>
+
+        <!-- Sales Assistant Interactive Area -->
+        <div class="sidebar-text flex-grow flex flex-col min-h-0 space-y-3 px-1 pb-4 mt-auto">
+            
+            <!-- Input Area -->
+            <div class="flex items-center space-x-2 space-x-reverse flex-shrink-0">
+                <input type="text" id="assistantInput" data-lang-key="assistantPromptPlaceholder" placeholder="Type your data-driven question..." class="flex-grow p-2 text-sm border border-gray-300 rounded-full focus:ring-adama-blue focus:border-adama-blue" />
+                <button id="assistantQueryButton" class="adama-blue text-white font-semibold py-2 px-3 rounded-full hover:opacity-90 transition duration-150 text-sm flex-shrink-0">
+                    <svg class="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.395L10 16.795l6.577 1.253a1 1 0 001.17-1.395l-7-14z"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Chat Response Area -->
+            <div id="assistantResponseArea" class="flex-grow min-h-48 p-3 overflow-y-auto bg-white rounded-xl border border-gray-300 shadow-inner flex flex-col space-y-2">
+                <!-- Initial Assistant Message will be populated here by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Main Content Area --><div class="content-area p-4 sm:p-8 space-y-8">
+
+        <!-- Header and ADAMA Logo --><header class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-300">
+            <div class="flex items-center space-x-3">
+                <!-- ADAMA Logo --><div class="w-24 h-8 flex items-center justify-center">
+                    <img src="https://www.adama.com/themes/custom/adama/logo.svg" alt="ADAMA Logo" class="h-full w-auto" onerror="this.onerror=null;this.src='https://placehold.co/96x32/1a4d95/ffffff?text=ADAMA';" />
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-800" data-lang-key="appTitle">WINROOMS Sales Management DEMO</h1>
+            </div>
+            <p class="text-sm text-gray-500 mt-2 sm:mt-0">EMEA Regional Dashboard | September 2025</p>
+        </header>
+
+        <!-- TOP KPIs Section --><section>
+            <h2 class="text-xl font-semibold mb-4 text-gray-700" data-lang-key="kpiTitle">Monthly Key Indicators</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+                <!-- KPI 1: Monthly Sales YTD (Forecast) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-adama-blue">
+                    <p class="text-sm text-gray-500" data-lang-key="kpiMonthlySales">Monthly Sales YTD (Forecast)</p>
+                    <p class="text-2xl lg:text-3xl font-bold mt-1 text-gray-900" data-kpi="monthlySales">€2.9M (€3.1M)</p>
+                    <span class="text-xs adama-green-text font-medium">95% of forecast</span>
+                </div>
+                
+                <!-- KPI 2: Monthly Plan Achievement (%) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-adama-green-bg">
+                    <p class="text-sm text-gray-500" data-lang-key="kpiPlanAchievement">Monthly Plan Achievement (%)</p>
+                    <p class="text-2xl lg:text-3xl font-bold mt-1 text-gray-900" data-kpi="planAchievement">98.3%</p>
+                    <span class="text-xs adama-green-text font-medium">↑ 1.2% from last month</span>
+                </div>
+
+                <!-- KPI 3: Consensus Achievement YTD (%) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-yellow-500">
+                    <p class="text-sm text-gray-500" data-lang-key="kpiConsensus">Consensus Achievement YTD (%)</p>
+                    <p class="text-2xl lg:text-3xl font-bold mt-1 text-gray-900" data-kpi="consensusAchievementYTD">96.2%</p>
+                    <span class="text-xs text-red-500 font-medium">↓ 3.8% needed for target</span>
+                </div>
+
+                <!-- KPI 4: Sales YTD vs LY (%) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-green-600">
+                    <p class="text-sm text-gray-500" data-lang-key="kpiYTDvsLY">Sales YTD vs LY (%)</p>
+                    <p class="text-2xl lg:text-3xl font-bold mt-1 text-gray-900" data-kpi="ytdVsLy">+15.2%</p>
+                    <span class="text-xs adama-green-text font-medium">Strong YoY growth</span>
+                </div>
+
+                <!-- KPI 5: Key Account Sales (% of Total) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-purple-500">
+                    <p class="text-sm text-gray-500" data-lang-key="kpiKASales">Key Account Sales (% of Total)</p>
+                    <p class="text-2xl lg:text-3xl font-bold mt-1 text-gray-900" data-kpi="kaSalesPercent">35%</p>
+                    <span class="text-xs text-gray-500 font-medium">Target: 38%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sales Chart Section --><section class="bg-white p-6 rounded-xl shadow-lg">
+            <!-- Canvas for Chart.js --><div class="h-96 w-full">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Secondary KPIs and Action Items --><section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Secondary KPIs Section --><div class="lg:col-span-2">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700" data-lang-key="secKpiTitle">Operational & Account Health</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    
+                    <!-- Secondary KPI 1: New Customers --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-blue-400">
+                        <p class="text-sm text-gray-500" data-lang-key="kpiNewCustomers">New Customers (30 days)</p>
+                        <p class="text-3xl font-bold mt-1 text-gray-900" data-kpi="newCustomers">12</p>
+                        <span class="text-xs text-gray-500 font-medium">Good activity</span>
+                    </div>
+
+                    <!-- Secondary KPI 2: New Cases/Complaints --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-red-400">
+                        <p class="text-sm text-gray-500" data-lang-key="kpiNewCases">New Cases/Complaints</p>
+                        <p class="text-3xl font-bold mt-1 text-gray-900" data-kpi="newCases">45</p>
+                        <span class="text-xs text-red-500 font-medium">↑ 15% from avg.</span>
+                    </div>
+
+                    <!-- Secondary KPI 3: Avg. Case Closure Time (days) --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-green-400">
+                        <p class="text-sm text-gray-500" data-lang-key="kpiAvgClosure">Avg. Case Closure Time (days)</p>
+                        <p class="text-3xl font-bold mt-1 text-gray-900" data-kpi="avgClosureTime">6.5</p>
+                        <span class="text-xs adama-green-text font-medium">Met target (7 days)</span>
+                    </div>
+
+                    <!-- Secondary KPI 4: Key Accts Missed Last Month --><div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-orange-400">
+                        <p class="text-sm text-gray-500" data-lang-key="kpiKAMissedPlan">Key Accts Missed Last Month (This Month Plan Ach.)</p>
+                        <p class="text-3xl font-bold mt-1 text-gray-900" data-kpi="kaMissedPlan">3 (78%)</p>
+                        <span class="text-xs text-orange-500 font-medium">Needs follow-up</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Items Panel --><div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h2 class="text-xl font-semibold mb-4 adama-blue-text">Action Items</h2>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <div class="adama-blue w-2 h-2 rounded-full mt-1.5 mr-3 flex-shrink-0"></div>
+                        <p class="text-gray-700">
+                            <span class="font-semibold" data-lang-key="actionItem1">Unapproved Forecast Changes:</span> 
+                            <span class="text-red-500 font-bold">5 items</span> (Review by EOD).
+                        </p>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="adama-blue w-2 h-2 rounded-full mt-1.5 mr-3 flex-shrink-0"></div>
+                        <p class="text-gray-700">
+                            <span class="font-semibold" data-lang-key="actionItem2">Open Account Plan-tasks:</span> 
+                            <span class="font-bold">18 tasks</span> (2 overdue).
+                        </p>
+                    </li>
+                    <li class="flex items-start bg-red-50 p-3 rounded-lg border border-red-300">
+                        <div class="bg-red-500 w-2 h-2 rounded-full mt-1.5 mr-3 flex-shrink-0"></div>
+                        <p class="text-gray-700">
+                            <span class="font-semibold" data-lang-key="actionItem3">KA Deviation: special attention is needed for Customer X (RFC deviation > 15%).</span> 
+                        </p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+</div>
